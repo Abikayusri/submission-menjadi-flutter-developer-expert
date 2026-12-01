@@ -31,8 +31,7 @@ void main() {
     genreIds: [14, 28],
     id: 557,
     originalTitle: 'Spider-Man',
-    overview:
-        'After being bitten by a genetically altered spider, nerdy high school student Peter Parker is endowed with amazing powers to become the Amazing superhero known as Spider-Man.',
+    overview: 'After being bitten by a genetically altered spider, nerdy high school student Peter Parker is endowed with amazing powers to become the Amazing superhero known as Spider-Man.',
     popularity: 60.441,
     posterPath: '/rweIrveL43TaxUN0akQEaAXL6x0.jpg',
     releaseDate: '2002-05-01',
@@ -55,18 +54,20 @@ void main() {
       expect(provider.state, RequestState.Loading);
     });
 
-    test('should change search result data when data is gotten successfully',
-        () async {
-      // arrange
-      when(mockSearchMovies.execute(tQuery))
-          .thenAnswer((_) async => Right(tMovieList));
-      // act
-      await provider.fetchMovieSearch(tQuery);
-      // assert
-      expect(provider.state, RequestState.Loaded);
-      expect(provider.searchResult, tMovieList);
-      expect(listenerCallCount, 2);
-    });
+    test(
+      'should change search result data when data is gotten successfully',
+      () async {
+        // arrange
+        when(mockSearchMovies.execute(tQuery))
+            .thenAnswer((_) async => Right(tMovieList));
+        // act
+        await provider.fetchMovieSearch(tQuery);
+        // assert
+        expect(provider.state, RequestState.Loaded);
+        expect(provider.searchResult, tMovieList);
+        expect(listenerCallCount, 2);
+      },
+    );
 
     test('should return error when data is unsuccessful', () async {
       // arrange

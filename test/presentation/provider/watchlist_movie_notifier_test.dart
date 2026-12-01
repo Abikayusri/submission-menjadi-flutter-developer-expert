@@ -19,11 +19,11 @@ void main() {
   setUp(() {
     listenerCallCount = 0;
     mockGetWatchlistMovies = MockGetWatchlistMovies();
-    provider = WatchlistMovieNotifier(
-      getWatchlistMovies: mockGetWatchlistMovies,
-    )..addListener(() {
-        listenerCallCount += 1;
-      });
+    provider =
+        WatchlistMovieNotifier(getWatchlistMovies: mockGetWatchlistMovies)
+          ..addListener(() {
+            listenerCallCount += 1;
+          });
   });
 
   test('should change movies data when data is gotten successfully', () async {

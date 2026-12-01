@@ -25,13 +25,14 @@ void main() {
     mockGetNowPlayingMovies = MockGetNowPlayingMovies();
     mockGetPopularMovies = MockGetPopularMovies();
     mockGetTopRatedMovies = MockGetTopRatedMovies();
-    provider = MovieListNotifier(
-      getNowPlayingMovies: mockGetNowPlayingMovies,
-      getPopularMovies: mockGetPopularMovies,
-      getTopRatedMovies: mockGetTopRatedMovies,
-    )..addListener(() {
-        listenerCallCount += 1;
-      });
+    provider =
+        MovieListNotifier(
+          getNowPlayingMovies: mockGetNowPlayingMovies,
+          getPopularMovies: mockGetPopularMovies,
+          getTopRatedMovies: mockGetTopRatedMovies,
+        )..addListener(() {
+          listenerCallCount += 1;
+        });
   });
 
   final tMovie = Movie(
@@ -113,18 +114,20 @@ void main() {
       // verify(provider.setState(RequestState.Loading));
     });
 
-    test('should change movies data when data is gotten successfully',
-        () async {
-      // arrange
-      when(mockGetPopularMovies.execute())
-          .thenAnswer((_) async => Right(tMovieList));
-      // act
-      await provider.fetchPopularMovies();
-      // assert
-      expect(provider.popularMoviesState, RequestState.Loaded);
-      expect(provider.popularMovies, tMovieList);
-      expect(listenerCallCount, 2);
-    });
+    test(
+      'should change movies data when data is gotten successfully',
+      () async {
+        // arrange
+        when(mockGetPopularMovies.execute())
+            .thenAnswer((_) async => Right(tMovieList));
+        // act
+        await provider.fetchPopularMovies();
+        // assert
+        expect(provider.popularMoviesState, RequestState.Loaded);
+        expect(provider.popularMovies, tMovieList);
+        expect(listenerCallCount, 2);
+      },
+    );
 
     test('should return error when data is unsuccessful', () async {
       // arrange
@@ -150,18 +153,20 @@ void main() {
       expect(provider.topRatedMoviesState, RequestState.Loading);
     });
 
-    test('should change movies data when data is gotten successfully',
-        () async {
-      // arrange
-      when(mockGetTopRatedMovies.execute())
-          .thenAnswer((_) async => Right(tMovieList));
-      // act
-      await provider.fetchTopRatedMovies();
-      // assert
-      expect(provider.topRatedMoviesState, RequestState.Loaded);
-      expect(provider.topRatedMovies, tMovieList);
-      expect(listenerCallCount, 2);
-    });
+    test(
+      'should change movies data when data is gotten successfully',
+      () async {
+        // arrange
+        when(mockGetTopRatedMovies.execute())
+            .thenAnswer((_) async => Right(tMovieList));
+        // act
+        await provider.fetchTopRatedMovies();
+        // assert
+        expect(provider.topRatedMoviesState, RequestState.Loaded);
+        expect(provider.topRatedMovies, tMovieList);
+        expect(listenerCallCount, 2);
+      },
+    );
 
     test('should return error when data is unsuccessful', () async {
       // arrange

@@ -1,0 +1,22 @@
+{
+  "_id": "abc",
+  "air_date": "2011-04-17",
+  "name": "Season 1",
+  "overview": "Overview",
+  "id": 1,
+  "poster_path": "/path.jpg",
+  "season_number": 1,
+  "episodes": [
+    {
+      "air_date": "2011-04-17",
+      "episode_number": 1,
+      "id": 1,
+      "name": "Episode 1",
+      "overview": "Overview",
+      "still_path": "/path.jpg",
+      "vote_average": 1.0,
+      "vote_count": 1,
+      "season_number": 1
+    }
+  ]
+}

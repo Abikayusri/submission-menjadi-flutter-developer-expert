@@ -17,7 +17,7 @@ void main() {
 
   test('should get list of watchlist tv series from the repository', () async {
     // arrange
-    when(mockTvRepository.getWatchlistTv())
+    when(mockTvRepository.getWatchListTv())
         .thenAnswer((_) async => Right(testTvList));
     // act
     final result = await usecase.execute();

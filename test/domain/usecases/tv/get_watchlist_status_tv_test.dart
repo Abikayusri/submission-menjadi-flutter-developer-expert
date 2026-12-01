@@ -15,7 +15,7 @@ void main() {
 
   test('should get watchlist status of tv series from repository', () async {
     // arrange
-    when(mockTvRepository.isAddedToWatchlist(1399))
+    when(mockTvRepository.isAddedToWatchList(1399))
         .thenAnswer((_) async => true);
     // act
     final result = await usecase.execute(1399);

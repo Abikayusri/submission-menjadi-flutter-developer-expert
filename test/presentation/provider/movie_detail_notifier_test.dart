@@ -38,15 +38,16 @@ void main() {
     mockGetWatchlistStatus = MockGetWatchListStatus();
     mockSaveWatchlist = MockSaveWatchlist();
     mockRemoveWatchlist = MockRemoveWatchlist();
-    provider = MovieDetailNotifier(
-      getMovieDetail: mockGetMovieDetail,
-      getMovieRecommendations: mockGetMovieRecommendations,
-      getWatchListStatus: mockGetWatchlistStatus,
-      saveWatchlist: mockSaveWatchlist,
-      removeWatchlist: mockRemoveWatchlist,
-    )..addListener(() {
-        listenerCallCount += 1;
-      });
+    provider =
+        MovieDetailNotifier(
+          getMovieDetail: mockGetMovieDetail,
+          getMovieRecommendations: mockGetMovieRecommendations,
+          getWatchListStatus: mockGetWatchlistStatus,
+          saveWatchlist: mockSaveWatchlist,
+          removeWatchlist: mockRemoveWatchlist,
+        )..addListener(() {
+          listenerCallCount += 1;
+        });
   });
 
   final tId = 1;
@@ -107,16 +108,18 @@ void main() {
       expect(listenerCallCount, 3);
     });
 
-    test('should change recommendation movies when data is gotten successfully',
-        () async {
-      // arrange
-      _arrangeUsecase();
-      // act
-      await provider.fetchMovieDetail(tId);
-      // assert
-      expect(provider.movieState, RequestState.Loaded);
-      expect(provider.movieRecommendations, tMovies);
-    });
+    test(
+      'should change recommendation movies when data is gotten successfully',
+      () async {
+        // arrange
+        _arrangeUsecase();
+        // act
+        await provider.fetchMovieDetail(tId);
+        // assert
+        expect(provider.movieState, RequestState.Loaded);
+        expect(provider.movieRecommendations, tMovies);
+      },
+    );
   });
 
   group('Get Movie Recommendations', () {
@@ -130,16 +133,18 @@ void main() {
       expect(provider.movieRecommendations, tMovies);
     });
 
-    test('should update recommendation state when data is gotten successfully',
-        () async {
-      // arrange
-      _arrangeUsecase();
-      // act
-      await provider.fetchMovieDetail(tId);
-      // assert
-      expect(provider.recommendationState, RequestState.Loaded);
-      expect(provider.movieRecommendations, tMovies);
-    });
+    test(
+      'should update recommendation state when data is gotten successfully',
+      () async {
+        // arrange
+        _arrangeUsecase();
+        // act
+        await provider.fetchMovieDetail(tId);
+        // assert
+        expect(provider.recommendationState, RequestState.Loaded);
+        expect(provider.movieRecommendations, tMovies);
+      },
+    );
 
     test('should update error message when request in successful', () async {
       // arrange

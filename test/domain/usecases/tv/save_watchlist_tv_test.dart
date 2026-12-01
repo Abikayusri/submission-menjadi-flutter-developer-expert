@@ -17,7 +17,7 @@ void main() {
 
   test('should save tv series to the repository', () async {
     // arrange
-    when(mockTvRepository.saveWatchlist(testTvDetail))
+    when(mockTvRepository.saveWatchList(testTvDetail))
         .thenAnswer((_) async => Right('Added to Watchlist'));
     // act
     final result = await usecase.execute(testTvDetail);

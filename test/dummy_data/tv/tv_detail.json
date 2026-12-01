@@ -1,0 +1,31 @@
+{
+  "id": 1,
+  "name": "Name",
+  "overview": "Overview",
+  "poster_path": "/path.jpg",
+  "vote_average": 1.0,
+  "vote_count": 1,
+  "genres": [
+    {
+      "id": 1,
+      "name": "Drama"
+    }
+  ],
+  "number_of_seasons": 1,
+  "number_of_episodes": 10,
+  "first_air_date": "2011-04-17",
+  "seasons": [
+    {
+      "air_date": "2011-04-17",
+      "episode_count": 10,
+      "id": 1,
+      "name": "Season 1",
+      "overview": "Overview",
+      "poster_path": "/path.jpg",
+      "season_number": 1,
+      "vote_average": 1.0
+    }
+  ],
+  "status": "Ended",
+  "tagline": ""
+}
