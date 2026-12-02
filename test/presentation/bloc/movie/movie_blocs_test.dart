@@ -158,7 +158,10 @@ void main() {
         return buildBloc();
       },
       act: (bloc) => bloc.add(const LoadMovieWatchlistStatus(tId)),
-      expect: () => [const WatchlistStatusState(isAdded: true)],
+      expect: () => [
+        const WatchlistStatusState(),
+        const WatchlistStatusState(isAdded: true),
+      ],
     );
 
     blocTest<MovieWatchlistStatusBloc, WatchlistStatusState>(
@@ -193,7 +196,11 @@ void main() {
       act: (bloc) => bloc.add(AddMovieToWatchlist(testMovieDetail)),
       expect: () => [
         const WatchlistStatusState(),
-        const WatchlistStatusState(message: 'Failed', isFailure: true),
+        const WatchlistStatusState(
+          isAdded: false,
+          message: 'Failed',
+          isFailure: true,
+        ),
       ],
     );
 
@@ -213,7 +220,10 @@ void main() {
       act: (bloc) => bloc.add(RemoveMovieFromWatchlist(testMovieDetail)),
       expect: () => [
         const WatchlistStatusState(isAdded: true),
-        const WatchlistStatusState(message: 'Removed from Watchlist'),
+        const WatchlistStatusState(
+          isAdded: false,
+          message: 'Removed from Watchlist',
+        ),
       ],
       verify: (_) => verify(removeWatchlist.execute(testMovieDetail)),
     );

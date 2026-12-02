@@ -50,6 +50,7 @@ class TvWatchlistStatusBloc
     required this.removeWatchlistTv,
   }) : super(const WatchlistStatusState()) {
     on<LoadTvWatchlistStatus>((event, emit) async {
+      emit(const WatchlistStatusState());
       final isAdded = await getWatchlistStatusTv.execute(event.id);
       emit(WatchlistStatusState(isAdded: isAdded));
     });

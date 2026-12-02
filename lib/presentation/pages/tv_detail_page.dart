@@ -193,13 +193,16 @@ class _WatchlistButton extends StatelessWidget {
       (TvWatchlistStatusBloc bloc) => bloc.state.isAdded,
     );
     return FilledButton(
-      onPressed: () => context.read<TvWatchlistStatusBloc>().add(
-        isAdded ? RemoveTvFromWatchlist(tv) : AddTvToWatchlist(tv),
-      ),
+      // Disabled until the status is known, so a tap cannot add a duplicate.
+      onPressed: isAdded == null
+          ? null
+          : () => context.read<TvWatchlistStatusBloc>().add(
+              isAdded ? RemoveTvFromWatchlist(tv) : AddTvToWatchlist(tv),
+            ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(isAdded ? Icons.check : Icons.add),
+          Icon(isAdded == true ? Icons.check : Icons.add),
           const Text('Watchlist'),
         ],
       ),

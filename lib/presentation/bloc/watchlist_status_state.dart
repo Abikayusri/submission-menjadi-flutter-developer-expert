@@ -2,12 +2,13 @@ import 'package:equatable/equatable.dart';
 
 class WatchlistStatusState extends Equatable {
   const WatchlistStatusState({
-    this.isAdded = false,
+    this.isAdded,
     this.message = '',
     this.isFailure = false,
   });
 
-  final bool isAdded;
+  // Null until the status is loaded, so the page can block taps meanwhile.
+  final bool? isAdded;
 
   // Empty unless an add or remove just finished, so the page knows when to
   // show feedback.
@@ -15,5 +16,5 @@ class WatchlistStatusState extends Equatable {
   final bool isFailure;
 
   @override
-  List<Object> get props => [isAdded, message, isFailure];
+  List<Object?> get props => [isAdded, message, isFailure];
 }

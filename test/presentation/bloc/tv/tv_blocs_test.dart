@@ -191,7 +191,10 @@ void main() {
         return buildBloc();
       },
       act: (bloc) => bloc.add(const LoadTvWatchlistStatus(tId)),
-      expect: () => [const WatchlistStatusState(isAdded: true)],
+      expect: () => [
+        const WatchlistStatusState(),
+        const WatchlistStatusState(isAdded: true),
+      ],
     );
 
     blocTest<TvWatchlistStatusBloc, WatchlistStatusState>(
@@ -223,7 +226,11 @@ void main() {
       act: (bloc) => bloc.add(AddTvToWatchlist(testTvDetail)),
       expect: () => [
         const WatchlistStatusState(),
-        const WatchlistStatusState(message: 'Failed', isFailure: true),
+        const WatchlistStatusState(
+          isAdded: false,
+          message: 'Failed',
+          isFailure: true,
+        ),
       ],
     );
 
@@ -242,7 +249,10 @@ void main() {
       act: (bloc) => bloc.add(RemoveTvFromWatchlist(testTvDetail)),
       expect: () => [
         const WatchlistStatusState(isAdded: true),
-        const WatchlistStatusState(message: 'Removed from Watchlist'),
+        const WatchlistStatusState(
+          isAdded: false,
+          message: 'Removed from Watchlist',
+        ),
       ],
     );
   });

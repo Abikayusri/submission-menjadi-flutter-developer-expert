@@ -50,6 +50,7 @@ class MovieWatchlistStatusBloc
     required this.removeWatchlist,
   }) : super(const WatchlistStatusState()) {
     on<LoadMovieWatchlistStatus>((event, emit) async {
+      emit(const WatchlistStatusState());
       final isAdded = await getWatchListStatus.execute(event.id);
       emit(WatchlistStatusState(isAdded: isAdded));
     });

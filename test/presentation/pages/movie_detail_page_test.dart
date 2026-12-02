@@ -80,6 +80,18 @@ void main() {
     expect(find.text('Failed'), findsOneWidget);
   });
 
+  testWidgets('should disable watchlist button until status is loaded', (
+    tester,
+  ) async {
+    arrangeLoaded();
+    when(() => watchlistBloc.state).thenReturn(const WatchlistStatusState());
+
+    await tester.pumpWidget(makeTestableWidget());
+
+    final button = tester.widget<FilledButton>(find.byType(FilledButton));
+    expect(button.onPressed, isNull);
+  });
+
   testWidgets(
     'Watchlist button should display add icon when movie not added to watchlist',
     (tester) async {
