@@ -1,9 +1,10 @@
 import 'package:ditonton/common/constants.dart';
-import 'package:ditonton/common/state_enum.dart';
-import 'package:ditonton/presentation/provider/movie_search_notifier.dart';
+import 'package:ditonton/common/request_state.dart';
+import 'package:ditonton/domain/entities/movie.dart';
+import 'package:ditonton/presentation/cubit/movie/movie_search_cubit.dart';
 import 'package:ditonton/presentation/widgets/movie_card_list.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:provider/provider.dart';
 
 class SearchPage extends StatelessWidget {
   static const routeName = '/search';
@@ -20,12 +21,8 @@ class SearchPage extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             TextField(
-              onSubmitted: (query) {
-                Provider.of<MovieSearchNotifier>(
-                  context,
-                  listen: false,
-                ).fetchMovieSearch(query);
-              },
+              onSubmitted: (query) =>
+                  context.read<MovieSearchCubit>().search(query),
               decoration: InputDecoration(
                 hintText: 'Search title',
                 prefixIcon: Icon(Icons.search),
@@ -35,25 +32,17 @@ class SearchPage extends StatelessWidget {
             ),
             SizedBox(height: 16),
             Text('Search Result', style: kHeading6),
-            Consumer<MovieSearchNotifier>(
-              builder: (context, data, child) {
-                if (data.state == RequestState.loading) {
-                  return Center(child: CircularProgressIndicator());
-                } else if (data.state == RequestState.loaded) {
-                  final result = data.searchResult;
-                  return Expanded(
-                    child: ListView.builder(
-                      padding: const EdgeInsets.all(8),
-                      itemBuilder: (context, index) {
-                        final movie = data.searchResult[index];
-                        return MovieCard(movie);
-                      },
-                      itemCount: result.length,
-                    ),
-                  );
-                } else {
-                  return Expanded(child: Container());
-                }
+            BlocBuilder<MovieSearchCubit, RequestState<List<Movie>>>(
+              builder: (context, state) => switch (state) {
+                RequestLoading() => Center(child: CircularProgressIndicator()),
+                RequestLoaded(data: final result) => Expanded(
+                  child: ListView.builder(
+                    padding: const EdgeInsets.all(8),
+                    itemBuilder: (context, index) => MovieCard(result[index]),
+                    itemCount: result.length,
+                  ),
+                ),
+                _ => Expanded(child: Container()),
               },
             ),
           ],

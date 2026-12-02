@@ -28,69 +28,53 @@ import 'package:ditonton/domain/usecases/get_watchlist_tv.dart';
 import 'package:ditonton/domain/usecases/remove_watchlist_tv.dart';
 import 'package:ditonton/domain/usecases/save_watchlist_tv.dart';
 import 'package:ditonton/domain/usecases/search_tv.dart';
-import 'package:ditonton/presentation/provider/movie_detail_notifier.dart';
-import 'package:ditonton/presentation/provider/movie_list_notifier.dart';
-import 'package:ditonton/presentation/provider/movie_search_notifier.dart';
-import 'package:ditonton/presentation/provider/popular_movies_notifier.dart';
-import 'package:ditonton/presentation/provider/top_rated_movies_notifier.dart';
-import 'package:ditonton/presentation/provider/watchlist_movie_notifier.dart';
-import 'package:ditonton/presentation/provider/tv_detail_notifier.dart';
-import 'package:ditonton/presentation/provider/tv_list_notifier.dart';
-import 'package:ditonton/presentation/provider/tv_search_notifier.dart';
-import 'package:ditonton/presentation/provider/tv_season_notifier.dart';
-import 'package:ditonton/presentation/provider/watchlist_tv_notifier.dart';
+import 'package:ditonton/presentation/cubit/movie/movie_detail_cubit.dart';
+import 'package:ditonton/presentation/cubit/movie/movie_list_cubits.dart';
+import 'package:ditonton/presentation/cubit/movie/movie_recommendations_cubit.dart';
+import 'package:ditonton/presentation/cubit/movie/movie_search_cubit.dart';
+import 'package:ditonton/presentation/cubit/movie/movie_watchlist_status_cubit.dart';
+import 'package:ditonton/presentation/cubit/tv/tv_detail_cubit.dart';
+import 'package:ditonton/presentation/cubit/tv/tv_list_cubits.dart';
+import 'package:ditonton/presentation/cubit/tv/tv_recommendations_cubit.dart';
+import 'package:ditonton/presentation/cubit/tv/tv_search_cubit.dart';
+import 'package:ditonton/presentation/cubit/tv/tv_season_cubit.dart';
+import 'package:ditonton/presentation/cubit/tv/tv_watchlist_status_cubit.dart';
 import 'package:http/http.dart' as http;
 import 'package:get_it/get_it.dart';
 
 final locator = GetIt.instance;
 
 void init() {
-  // provider
+  // cubit
+  locator.registerFactory(() => NowPlayingMoviesCubit(locator()));
+  locator.registerFactory(() => PopularMoviesCubit(locator()));
+  locator.registerFactory(() => TopRatedMoviesCubit(locator()));
+  locator.registerFactory(() => WatchlistMoviesCubit(locator()));
+  locator.registerFactory(() => MovieSearchCubit(locator()));
+  locator.registerFactory(() => MovieDetailCubit(locator()));
+  locator.registerFactory(() => MovieRecommendationsCubit(locator()));
   locator.registerFactory(
-    () => MovieListNotifier(
-      getNowPlayingMovies: locator(),
-      getPopularMovies: locator(),
-      getTopRatedMovies: locator(),
-    ),
-  );
-  locator.registerFactory(
-    () => MovieDetailNotifier(
-      getMovieDetail: locator(),
-      getMovieRecommendations: locator(),
+    () => MovieWatchlistStatusCubit(
       getWatchListStatus: locator(),
       saveWatchlist: locator(),
       removeWatchlist: locator(),
     ),
   );
-  locator.registerFactory(() => MovieSearchNotifier(searchMovies: locator()));
-  locator.registerFactory(() => PopularMoviesNotifier(locator()));
+  locator.registerFactory(() => OnTheAirTvCubit(locator()));
+  locator.registerFactory(() => PopularTvCubit(locator()));
+  locator.registerFactory(() => TopRatedTvCubit(locator()));
+  locator.registerFactory(() => WatchlistTvCubit(locator()));
+  locator.registerFactory(() => TvSearchCubit(locator()));
+  locator.registerFactory(() => TvDetailCubit(locator()));
+  locator.registerFactory(() => TvRecommendationsCubit(locator()));
+  locator.registerFactory(() => TvSeasonCubit(locator()));
   locator.registerFactory(
-    () => TopRatedMoviesNotifier(getTopRatedMovies: locator()),
-  );
-  locator.registerFactory(
-    () => WatchlistMovieNotifier(getWatchlistMovies: locator()),
-  );
-  locator.registerFactory(
-    () => TvListNotifier(
-      getOnTheAirTv: locator(),
-      getPopularTv: locator(),
-      getTopRatedTv: locator(),
-    ),
-  );
-  locator.registerFactory(
-    () => TvDetailNotifier(
-      getTvDetail: locator(),
-      getTvRecommendations: locator(),
+    () => TvWatchlistStatusCubit(
       getWatchlistStatusTv: locator(),
       saveWatchlistTv: locator(),
       removeWatchlistTv: locator(),
     ),
   );
-  locator.registerFactory(
-    () => TvSeasonNotifier(getTvSeasonEpisodes: locator()),
-  );
-  locator.registerFactory(() => TvSearchNotifier(searchTv: locator()));
-  locator.registerFactory(() => WatchlistTvNotifier(getWatchlistTv: locator()));
 
   // use case
   locator.registerLazySingleton(() => GetNowPlayingMovies(locator()));

@@ -1,8 +1,9 @@
-import 'package:ditonton/common/state_enum.dart';
-import 'package:ditonton/presentation/provider/top_rated_movies_notifier.dart';
+import 'package:ditonton/common/request_state.dart';
+import 'package:ditonton/domain/entities/movie.dart';
+import 'package:ditonton/presentation/cubit/movie/movie_list_cubits.dart';
 import 'package:ditonton/presentation/widgets/movie_card_list.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:provider/provider.dart';
 
 class TopRatedMoviesPage extends StatefulWidget {
   static const routeName = '/top-rated-movie';
@@ -17,13 +18,7 @@ class _TopRatedMoviesPageState extends State<TopRatedMoviesPage> {
   @override
   void initState() {
     super.initState();
-    Future.microtask(() {
-      if (!mounted) return;
-      Provider.of<TopRatedMoviesNotifier>(
-        context,
-        listen: false,
-      ).fetchTopRatedMovies();
-    });
+    context.read<TopRatedMoviesCubit>().fetch();
   }
 
   @override
@@ -32,24 +27,18 @@ class _TopRatedMoviesPageState extends State<TopRatedMoviesPage> {
       appBar: AppBar(title: Text('Top Rated Movies')),
       body: Padding(
         padding: const EdgeInsets.all(8.0),
-        child: Consumer<TopRatedMoviesNotifier>(
-          builder: (context, data, child) {
-            if (data.state == RequestState.loading) {
-              return Center(child: CircularProgressIndicator());
-            } else if (data.state == RequestState.loaded) {
-              return ListView.builder(
-                itemBuilder: (context, index) {
-                  final movie = data.movies[index];
-                  return MovieCard(movie);
-                },
-                itemCount: data.movies.length,
-              );
-            } else {
-              return Center(
-                key: Key('error_message'),
-                child: Text(data.message),
-              );
-            }
+        child: BlocBuilder<TopRatedMoviesCubit, RequestState<List<Movie>>>(
+          builder: (context, state) => switch (state) {
+            RequestLoading() => Center(child: CircularProgressIndicator()),
+            RequestLoaded(data: final movies) => ListView.builder(
+              itemBuilder: (context, index) => MovieCard(movies[index]),
+              itemCount: movies.length,
+            ),
+            RequestError(:final message) => Center(
+              key: Key('error_message'),
+              child: Text(message),
+            ),
+            RequestEmpty() => SizedBox.shrink(),
           },
         ),
       ),

@@ -26,10 +26,10 @@ lib/
 ├── common/        konstanta, failure, state, route observer
 ├── data/          data source (remote & SQLite), model, implementasi repository
 ├── domain/        entity, kontrak repository, use case
-└── presentation/  halaman, widget, dan notifier (provider)
+└── presentation/  halaman, widget, dan cubit
 ```
 
-- State management: `provider` (`ChangeNotifier`)
+- State management: `flutter_bloc` (`Cubit`)
 - Dependency injection: `get_it` (lihat `lib/injection.dart`)
 - Penyimpanan lokal: `sqflite`, skema database versi 2 dengan migrasi untuk tabel watchlist TV
 - Error handling: `dartz` (`Either<Failure, T>`)

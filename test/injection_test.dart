@@ -1,34 +1,46 @@
 import 'package:ditonton/injection.dart' as di;
-import 'package:ditonton/presentation/provider/movie_detail_notifier.dart';
-import 'package:ditonton/presentation/provider/movie_list_notifier.dart';
-import 'package:ditonton/presentation/provider/movie_search_notifier.dart';
-import 'package:ditonton/presentation/provider/popular_movies_notifier.dart';
-import 'package:ditonton/presentation/provider/top_rated_movies_notifier.dart';
-import 'package:ditonton/presentation/provider/watchlist_movie_notifier.dart';
-import 'package:ditonton/presentation/provider/tv_detail_notifier.dart';
-import 'package:ditonton/presentation/provider/tv_list_notifier.dart';
-import 'package:ditonton/presentation/provider/tv_search_notifier.dart';
-import 'package:ditonton/presentation/provider/tv_season_notifier.dart';
-import 'package:ditonton/presentation/provider/watchlist_tv_notifier.dart';
+import 'package:ditonton/presentation/cubit/movie/movie_detail_cubit.dart';
+import 'package:ditonton/presentation/cubit/movie/movie_list_cubits.dart';
+import 'package:ditonton/presentation/cubit/movie/movie_recommendations_cubit.dart';
+import 'package:ditonton/presentation/cubit/movie/movie_search_cubit.dart';
+import 'package:ditonton/presentation/cubit/movie/movie_watchlist_status_cubit.dart';
+import 'package:ditonton/presentation/cubit/tv/tv_detail_cubit.dart';
+import 'package:ditonton/presentation/cubit/tv/tv_list_cubits.dart';
+import 'package:ditonton/presentation/cubit/tv/tv_recommendations_cubit.dart';
+import 'package:ditonton/presentation/cubit/tv/tv_search_cubit.dart';
+import 'package:ditonton/presentation/cubit/tv/tv_season_cubit.dart';
+import 'package:ditonton/presentation/cubit/tv/tv_watchlist_status_cubit.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   setUpAll(di.init);
 
-  test('should resolve every movie notifier from the locator', () {
-    expect(di.locator<MovieListNotifier>(), isA<MovieListNotifier>());
-    expect(di.locator<MovieDetailNotifier>(), isA<MovieDetailNotifier>());
-    expect(di.locator<MovieSearchNotifier>(), isA<MovieSearchNotifier>());
-    expect(di.locator<PopularMoviesNotifier>(), isA<PopularMoviesNotifier>());
-    expect(di.locator<TopRatedMoviesNotifier>(), isA<TopRatedMoviesNotifier>());
-    expect(di.locator<WatchlistMovieNotifier>(), isA<WatchlistMovieNotifier>());
+  test('should resolve every movie cubit from the locator', () {
+    expect(di.locator<NowPlayingMoviesCubit>(), isA<NowPlayingMoviesCubit>());
+    expect(di.locator<PopularMoviesCubit>(), isA<PopularMoviesCubit>());
+    expect(di.locator<TopRatedMoviesCubit>(), isA<TopRatedMoviesCubit>());
+    expect(di.locator<WatchlistMoviesCubit>(), isA<WatchlistMoviesCubit>());
+    expect(di.locator<MovieSearchCubit>(), isA<MovieSearchCubit>());
+    expect(di.locator<MovieDetailCubit>(), isA<MovieDetailCubit>());
+    expect(
+      di.locator<MovieRecommendationsCubit>(),
+      isA<MovieRecommendationsCubit>(),
+    );
+    expect(
+      di.locator<MovieWatchlistStatusCubit>(),
+      isA<MovieWatchlistStatusCubit>(),
+    );
   });
 
-  test('should resolve every tv notifier from the locator', () {
-    expect(di.locator<TvListNotifier>(), isA<TvListNotifier>());
-    expect(di.locator<TvDetailNotifier>(), isA<TvDetailNotifier>());
-    expect(di.locator<TvSeasonNotifier>(), isA<TvSeasonNotifier>());
-    expect(di.locator<TvSearchNotifier>(), isA<TvSearchNotifier>());
-    expect(di.locator<WatchlistTvNotifier>(), isA<WatchlistTvNotifier>());
+  test('should resolve every tv cubit from the locator', () {
+    expect(di.locator<OnTheAirTvCubit>(), isA<OnTheAirTvCubit>());
+    expect(di.locator<PopularTvCubit>(), isA<PopularTvCubit>());
+    expect(di.locator<TopRatedTvCubit>(), isA<TopRatedTvCubit>());
+    expect(di.locator<WatchlistTvCubit>(), isA<WatchlistTvCubit>());
+    expect(di.locator<TvSearchCubit>(), isA<TvSearchCubit>());
+    expect(di.locator<TvDetailCubit>(), isA<TvDetailCubit>());
+    expect(di.locator<TvRecommendationsCubit>(), isA<TvRecommendationsCubit>());
+    expect(di.locator<TvSeasonCubit>(), isA<TvSeasonCubit>());
+    expect(di.locator<TvWatchlistStatusCubit>(), isA<TvWatchlistStatusCubit>());
   });
 }

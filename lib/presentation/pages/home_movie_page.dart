@@ -9,10 +9,11 @@ import 'package:ditonton/presentation/pages/search_page.dart';
 import 'package:ditonton/presentation/pages/top_rated_movies_page.dart';
 import 'package:ditonton/presentation/pages/watchlist_movies_page.dart';
 import 'package:ditonton/presentation/pages/watchlist_tv_page.dart';
-import 'package:ditonton/presentation/provider/movie_list_notifier.dart';
-import 'package:ditonton/common/state_enum.dart';
+import 'package:ditonton/presentation/cubit/list_cubit.dart';
+import 'package:ditonton/presentation/cubit/movie/movie_list_cubits.dart';
+import 'package:ditonton/common/request_state.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:provider/provider.dart';
 
 class HomeMoviePage extends StatefulWidget {
   const HomeMoviePage({super.key});
@@ -25,13 +26,9 @@ class _HomeMoviePageState extends State<HomeMoviePage> {
   @override
   void initState() {
     super.initState();
-    Future.microtask(() {
-      if (!mounted) return;
-      Provider.of<MovieListNotifier>(context, listen: false)
-        ..fetchNowPlayingMovies()
-        ..fetchPopularMovies()
-        ..fetchTopRatedMovies();
-    });
+    context.read<NowPlayingMoviesCubit>().fetch();
+    context.read<PopularMoviesCubit>().fetch();
+    context.read<TopRatedMoviesCubit>().fetch();
   }
 
   @override
@@ -109,52 +106,19 @@ class _HomeMoviePageState extends State<HomeMoviePage> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text('Now Playing', style: kHeading6),
-              Consumer<MovieListNotifier>(
-                builder: (context, data, child) {
-                  final state = data.nowPlayingState;
-                  if (state == RequestState.loading) {
-                    return Center(child: CircularProgressIndicator());
-                  } else if (state == RequestState.loaded) {
-                    return MovieList(data.nowPlayingMovies);
-                  } else {
-                    return Text('Failed');
-                  }
-                },
-              ),
+              const _MovieSection<NowPlayingMoviesCubit>(),
               _buildSubHeading(
                 title: 'Popular',
                 onTap: () =>
                     Navigator.pushNamed(context, PopularMoviesPage.routeName),
               ),
-              Consumer<MovieListNotifier>(
-                builder: (context, data, child) {
-                  final state = data.popularMoviesState;
-                  if (state == RequestState.loading) {
-                    return Center(child: CircularProgressIndicator());
-                  } else if (state == RequestState.loaded) {
-                    return MovieList(data.popularMovies);
-                  } else {
-                    return Text('Failed');
-                  }
-                },
-              ),
+              const _MovieSection<PopularMoviesCubit>(),
               _buildSubHeading(
                 title: 'Top Rated',
                 onTap: () =>
                     Navigator.pushNamed(context, TopRatedMoviesPage.routeName),
               ),
-              Consumer<MovieListNotifier>(
-                builder: (context, data, child) {
-                  final state = data.topRatedMoviesState;
-                  if (state == RequestState.loading) {
-                    return Center(child: CircularProgressIndicator());
-                  } else if (state == RequestState.loaded) {
-                    return MovieList(data.topRatedMovies);
-                  } else {
-                    return Text('Failed');
-                  }
-                },
-              ),
+              const _MovieSection<TopRatedMoviesCubit>(),
             ],
           ),
         ),
@@ -177,6 +141,21 @@ class _HomeMoviePageState extends State<HomeMoviePage> {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _MovieSection<B extends ListCubit<Movie>> extends StatelessWidget {
+  const _MovieSection();
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<B, RequestState<List<Movie>>>(
+      builder: (context, state) => switch (state) {
+        RequestLoading() => const Center(child: CircularProgressIndicator()),
+        RequestLoaded(data: final movies) => MovieList(movies),
+        _ => const Text('Failed'),
+      },
     );
   }
 }

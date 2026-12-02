@@ -1,9 +1,10 @@
-import 'package:ditonton/common/state_enum.dart';
+import 'package:ditonton/common/request_state.dart';
 import 'package:ditonton/common/utils.dart';
-import 'package:ditonton/presentation/provider/watchlist_movie_notifier.dart';
+import 'package:ditonton/domain/entities/movie.dart';
+import 'package:ditonton/presentation/cubit/movie/movie_list_cubits.dart';
 import 'package:ditonton/presentation/widgets/movie_card_list.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:provider/provider.dart';
 
 class WatchlistMoviesPage extends StatefulWidget {
   static const routeName = '/watchlist-movie';
@@ -19,13 +20,7 @@ class _WatchlistMoviesPageState extends State<WatchlistMoviesPage>
   @override
   void initState() {
     super.initState();
-    Future.microtask(() {
-      if (!mounted) return;
-      Provider.of<WatchlistMovieNotifier>(
-        context,
-        listen: false,
-      ).fetchWatchlistMovies();
-    });
+    _fetchWatchlist();
   }
 
   @override
@@ -35,12 +30,9 @@ class _WatchlistMoviesPageState extends State<WatchlistMoviesPage>
   }
 
   @override
-  void didPopNext() {
-    Provider.of<WatchlistMovieNotifier>(
-      context,
-      listen: false,
-    ).fetchWatchlistMovies();
-  }
+  void didPopNext() => _fetchWatchlist();
+
+  void _fetchWatchlist() => context.read<WatchlistMoviesCubit>().fetch();
 
   @override
   Widget build(BuildContext context) {
@@ -48,24 +40,18 @@ class _WatchlistMoviesPageState extends State<WatchlistMoviesPage>
       appBar: AppBar(title: Text('Watchlist')),
       body: Padding(
         padding: const EdgeInsets.all(8.0),
-        child: Consumer<WatchlistMovieNotifier>(
-          builder: (context, data, child) {
-            if (data.watchlistState == RequestState.loading) {
-              return Center(child: CircularProgressIndicator());
-            } else if (data.watchlistState == RequestState.loaded) {
-              return ListView.builder(
-                itemBuilder: (context, index) {
-                  final movie = data.watchlistMovies[index];
-                  return MovieCard(movie);
-                },
-                itemCount: data.watchlistMovies.length,
-              );
-            } else {
-              return Center(
-                key: Key('error_message'),
-                child: Text(data.message),
-              );
-            }
+        child: BlocBuilder<WatchlistMoviesCubit, RequestState<List<Movie>>>(
+          builder: (context, state) => switch (state) {
+            RequestLoading() => Center(child: CircularProgressIndicator()),
+            RequestLoaded(data: final movies) => ListView.builder(
+              itemBuilder: (context, index) => MovieCard(movies[index]),
+              itemCount: movies.length,
+            ),
+            RequestError(:final message) => Center(
+              key: Key('error_message'),
+              child: Text(message),
+            ),
+            RequestEmpty() => SizedBox.shrink(),
           },
         ),
       ),

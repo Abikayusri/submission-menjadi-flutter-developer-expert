@@ -1,36 +1,40 @@
-import 'package:ditonton/common/state_enum.dart';
+import 'package:ditonton/common/request_state.dart';
+import 'package:ditonton/domain/entities/tv.dart';
+import 'package:ditonton/presentation/cubit/tv/tv_list_cubits.dart';
 import 'package:ditonton/presentation/pages/home_tv_page.dart';
 import 'package:ditonton/presentation/pages/tv_list_page.dart';
-import 'package:ditonton/presentation/provider/tv_list_notifier.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mockito/annotations.dart';
-import 'package:mockito/mockito.dart';
-import 'package:provider/provider.dart';
+import 'package:mocktail/mocktail.dart';
 
 import '../../../dummy_data/dummy_tv_objects.dart';
-import 'home_tv_page_test.mocks.dart';
+import '../../../helpers/cubit_mocks.dart';
 
-@GenerateMocks([TvListNotifier])
 void main() {
-  late MockTvListNotifier mockNotifier;
+  late MockOnTheAirTvCubit onTheAirBloc;
+  late MockPopularTvCubit popularBloc;
+  late MockTopRatedTvCubit topRatedBloc;
 
   setUp(() {
-    mockNotifier = MockTvListNotifier();
+    onTheAirBloc = MockOnTheAirTvCubit();
+    popularBloc = MockPopularTvCubit();
+    topRatedBloc = MockTopRatedTvCubit();
   });
 
-  void arrangeState(RequestState state) {
-    when(mockNotifier.onTheAirState).thenReturn(state);
-    when(mockNotifier.popularState).thenReturn(state);
-    when(mockNotifier.topRatedState).thenReturn(state);
-    when(mockNotifier.onTheAirTv).thenReturn(testTvList);
-    when(mockNotifier.popularTv).thenReturn(testTvList);
-    when(mockNotifier.topRatedTv).thenReturn(testTvList);
+  void arrangeState(RequestState<List<Tv>> state) {
+    when(() => onTheAirBloc.state).thenReturn(state);
+    when(() => popularBloc.state).thenReturn(state);
+    when(() => topRatedBloc.state).thenReturn(state);
   }
 
   Widget makeTestableWidget(Widget body) {
-    return ChangeNotifierProvider<TvListNotifier>.value(
-      value: mockNotifier,
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider<OnTheAirTvCubit>.value(value: onTheAirBloc),
+        BlocProvider<PopularTvCubit>.value(value: popularBloc),
+        BlocProvider<TopRatedTvCubit>.value(value: topRatedBloc),
+      ],
       child: MaterialApp(
         home: body,
         onGenerateRoute: (settings) => MaterialPageRoute(
@@ -43,18 +47,17 @@ void main() {
   testWidgets('should fetch all tv categories when page is opened', (
     tester,
   ) async {
-    arrangeState(RequestState.loading);
+    arrangeState(const RequestEmpty());
 
     await tester.pumpWidget(makeTestableWidget(const HomeTvPage()));
-    await tester.pump();
 
-    verify(mockNotifier.fetchOnTheAirTv());
-    verify(mockNotifier.fetchPopularTv());
-    verify(mockNotifier.fetchTopRatedTv());
+    verify(() => onTheAirBloc.fetch()).called(1);
+    verify(() => popularBloc.fetch()).called(1);
+    verify(() => topRatedBloc.fetch()).called(1);
   });
 
   testWidgets('should display progress bars when loading', (tester) async {
-    arrangeState(RequestState.loading);
+    arrangeState(const RequestLoading());
 
     await tester.pumpWidget(makeTestableWidget(const HomeTvPage()));
 
@@ -64,7 +67,7 @@ void main() {
   testWidgets('should display three poster lists when data is loaded', (
     tester,
   ) async {
-    arrangeState(RequestState.loaded);
+    arrangeState(RequestLoaded(testTvList));
 
     await tester.pumpWidget(makeTestableWidget(const HomeTvPage()));
 
@@ -75,7 +78,7 @@ void main() {
   });
 
   testWidgets('should display failed text when error', (tester) async {
-    arrangeState(RequestState.error);
+    arrangeState(const RequestError('Failed'));
 
     await tester.pumpWidget(makeTestableWidget(const HomeTvPage()));
 
@@ -85,7 +88,7 @@ void main() {
   testWidgets('should open tv list page when see more is tapped', (
     tester,
   ) async {
-    arrangeState(RequestState.error);
+    arrangeState(const RequestError('Failed'));
 
     await tester.pumpWidget(makeTestableWidget(const HomeTvPage()));
     await tester.tap(find.text('See More').at(1));
@@ -100,7 +103,7 @@ void main() {
   testWidgets('should open search page when search icon is tapped', (
     tester,
   ) async {
-    arrangeState(RequestState.error);
+    arrangeState(const RequestError('Failed'));
 
     await tester.pumpWidget(makeTestableWidget(const HomeTvPage()));
     await tester.tap(find.byIcon(Icons.search));
