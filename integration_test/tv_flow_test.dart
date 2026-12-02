@@ -1,18 +1,15 @@
-import 'package:ditonton/injection.dart' as di;
 import 'package:ditonton/main.dart';
 import 'package:ditonton/presentation/pages/home_tv_page.dart';
 import 'package:ditonton/presentation/pages/tv_detail_page.dart';
-import 'package:ditonton/presentation/provider/tv_detail_notifier.dart';
 import 'package:ditonton/presentation/widgets/tv_card.dart';
 import 'package:ditonton/presentation/widgets/tv_poster_list.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
-
-  setUpAll(di.init);
 
   // Network images keep spinners running, so pumpAndSettle would never return.
   Future<void> pumpUntilFound(
@@ -51,7 +48,10 @@ void main() {
   }
 
   Future<void> tapWatchlistButton(WidgetTester tester, String message) async {
-    final button = find.byType(FilledButton);
+    // The button stays disabled until the watchlist status has loaded.
+    final button = find.byWidgetPredicate(
+      (widget) => widget is FilledButton && widget.onPressed != null,
+    );
     await pumpUntilFound(tester, button);
     await tester.tap(button);
     await pumpUntilFound(tester, find.text(message));
@@ -60,7 +60,9 @@ void main() {
   testWidgets('add a tv series to the watchlist and remove it again', (
     tester,
   ) async {
-    await tester.pumpWidget(MyApp());
+    await tester.pumpWidget(
+      ProviderScope(retry: (retryCount, error) => null, child: MyApp()),
+    );
     await openFromDrawer(tester, 'TV Series');
 
     await pumpUntilFound(tester, find.byType(TvPosterList));
@@ -72,10 +74,7 @@ void main() {
         .first;
     await tester.tap(firstPoster);
 
-    await tapWatchlistButton(
-      tester,
-      TvDetailNotifier.watchlistAddSuccessMessage,
-    );
+    await tapWatchlistButton(tester, 'Added to Watchlist');
     expect(find.byIcon(Icons.check), findsOneWidget);
 
     await tester.tap(find.byIcon(Icons.arrow_back));
@@ -88,10 +87,7 @@ void main() {
     expect(find.byType(TvCard), findsOneWidget);
 
     await tester.tap(find.byType(TvCard));
-    await tapWatchlistButton(
-      tester,
-      TvDetailNotifier.watchlistRemoveSuccessMessage,
-    );
+    await tapWatchlistButton(tester, 'Removed from Watchlist');
     expect(find.byIcon(Icons.add), findsOneWidget);
 
     await tester.tap(find.byIcon(Icons.arrow_back));
@@ -102,7 +98,9 @@ void main() {
   });
 
   testWidgets('search tv series by title', (tester) async {
-    await tester.pumpWidget(MyApp());
+    await tester.pumpWidget(
+      ProviderScope(retry: (retryCount, error) => null, child: MyApp()),
+    );
     await openFromDrawer(tester, 'TV Series');
 
     await tester.tap(find.byIcon(Icons.search));

@@ -1,67 +1,61 @@
-import 'package:ditonton/common/state_enum.dart';
-import 'package:ditonton/domain/entities/movie.dart';
+import 'package:dartz/dartz.dart';
+import 'package:ditonton/common/failure.dart';
+import 'package:ditonton/injection.dart';
 import 'package:ditonton/presentation/pages/popular_movies_page.dart';
-import 'package:ditonton/presentation/provider/popular_movies_notifier.dart';
+import 'package:ditonton/presentation/widgets/movie_card_list.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
-import 'package:provider/provider.dart';
 
-import 'popular_movies_page_test.mocks.dart';
+import '../../dummy_data/dummy_objects.dart';
+import '../../helpers/provider_test_helper.dart';
+import '../../helpers/test_helper.mocks.dart';
 
-@GenerateMocks([PopularMoviesNotifier])
 void main() {
-  late MockPopularMoviesNotifier mockNotifier;
+  late MockGetPopularMovies useCase;
 
   setUp(() {
-    mockNotifier = MockPopularMoviesNotifier();
+    useCase = MockGetPopularMovies();
   });
 
-  Widget makeTestableWidget(Widget body) {
-    return ChangeNotifierProvider<PopularMoviesNotifier>.value(
-      value: mockNotifier,
-      child: MaterialApp(home: body),
-    );
-  }
+  Widget makeWidget() => makeTestableWidget(
+    PopularMoviesPage(),
+    overrides: [getPopularMoviesProvider.overrideWithValue(useCase)],
+  );
 
   testWidgets('Page should display center progress bar when loading', (
-    WidgetTester tester,
+    tester,
   ) async {
-    when(mockNotifier.state).thenReturn(RequestState.loading);
+    when(useCase.execute()).thenAnswer((_) => pending());
 
-    final progressBarFinder = find.byType(CircularProgressIndicator);
-    final centerFinder = find.byType(Center);
+    await tester.pumpWidget(makeWidget());
 
-    await tester.pumpWidget(makeTestableWidget(PopularMoviesPage()));
-
-    expect(centerFinder, findsOneWidget);
-    expect(progressBarFinder, findsOneWidget);
+    expect(find.byType(Center), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
   });
 
-  testWidgets('Page should display ListView when data is loaded', (
-    WidgetTester tester,
+  testWidgets('Page should display movie cards when data is loaded', (
+    tester,
   ) async {
-    when(mockNotifier.state).thenReturn(RequestState.loaded);
-    when(mockNotifier.movies).thenReturn(<Movie>[]);
+    when(useCase.execute()).thenAnswer((_) async => Right(testMovieList));
 
-    final listViewFinder = find.byType(ListView);
+    await tester.pumpWidget(makeWidget());
+    await tester.pump();
 
-    await tester.pumpWidget(makeTestableWidget(PopularMoviesPage()));
-
-    expect(listViewFinder, findsOneWidget);
+    expect(find.byType(ListView), findsOneWidget);
+    expect(find.byType(MovieCard), findsOneWidget);
   });
 
   testWidgets('Page should display text with message when Error', (
-    WidgetTester tester,
+    tester,
   ) async {
-    when(mockNotifier.state).thenReturn(RequestState.error);
-    when(mockNotifier.message).thenReturn('Error message');
+    when(useCase.execute())
+        .thenAnswer((_) async => const Left(ServerFailure('Error message')));
 
-    final textFinder = find.byKey(Key('error_message'));
+    await tester.pumpWidget(makeWidget());
+    await tester.pump();
 
-    await tester.pumpWidget(makeTestableWidget(PopularMoviesPage()));
-
-    expect(textFinder, findsOneWidget);
+    expect(find.byKey(Key('error_message')), findsOneWidget);
+    expect(find.text('Error message'), findsOneWidget);
   });
 }

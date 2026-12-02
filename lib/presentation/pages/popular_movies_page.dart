@@ -1,57 +1,33 @@
-import 'package:ditonton/common/state_enum.dart';
-import 'package:ditonton/presentation/provider/popular_movies_notifier.dart';
+import 'package:ditonton/common/either_extension.dart';
+import 'package:ditonton/presentation/providers/movie_providers.dart';
 import 'package:ditonton/presentation/widgets/movie_card_list.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:provider/provider.dart';
 
-class PopularMoviesPage extends StatefulWidget {
+class PopularMoviesPage extends ConsumerWidget {
   static const routeName = '/popular-movie';
 
   const PopularMoviesPage({super.key});
 
   @override
-  State<PopularMoviesPage> createState() => _PopularMoviesPageState();
-}
-
-class _PopularMoviesPageState extends State<PopularMoviesPage> {
-  @override
-  void initState() {
-    super.initState();
-    Future.microtask(() {
-      if (!mounted) return;
-      Provider.of<PopularMoviesNotifier>(
-        context,
-        listen: false,
-      ).fetchPopularMovies();
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
       appBar: AppBar(title: Text('Popular Movies')),
       body: Padding(
         padding: const EdgeInsets.all(8.0),
-        child: Consumer<PopularMoviesNotifier>(
-          builder: (context, data, child) {
-            if (data.state == RequestState.loading) {
-              return Center(child: CircularProgressIndicator());
-            } else if (data.state == RequestState.loaded) {
-              return ListView.builder(
-                itemBuilder: (context, index) {
-                  final movie = data.movies[index];
-                  return MovieCard(movie);
-                },
-                itemCount: data.movies.length,
-              );
-            } else {
-              return Center(
+        child: ref
+            .watch(popularMoviesProvider)
+            .when(
+              data: (movies) => ListView.builder(
+                itemBuilder: (context, index) => MovieCard(movies[index]),
+                itemCount: movies.length,
+              ),
+              error: (error, stackTrace) => Center(
                 key: Key('error_message'),
-                child: Text(data.message),
-              );
-            }
-          },
-        ),
+                child: Text(errorMessage(error)),
+              ),
+              loading: () => Center(child: CircularProgressIndicator()),
+            ),
       ),
     );
   }

@@ -1,83 +1,74 @@
-import 'package:ditonton/common/state_enum.dart';
+import 'package:dartz/dartz.dart';
+import 'package:ditonton/common/failure.dart';
+import 'package:ditonton/injection.dart';
 import 'package:ditonton/presentation/pages/tv_list_page.dart';
-import 'package:ditonton/presentation/provider/tv_list_notifier.dart';
 import 'package:ditonton/presentation/widgets/tv_card.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
-import 'package:provider/provider.dart';
 
 import '../../../dummy_data/dummy_tv_objects.dart';
-import 'tv_list_page_test.mocks.dart';
+import '../../../helpers/provider_test_helper.dart';
+import '../../../helpers/test_helper.mocks.dart';
 
-@GenerateMocks([TvListNotifier])
 void main() {
-  late MockTvListNotifier mockNotifier;
+  late MockGetOnTheAirTv getOnTheAirTv;
+  late MockGetPopularTv getPopularTv;
+  late MockGetTopRatedTv getTopRatedTv;
 
   setUp(() {
-    mockNotifier = MockTvListNotifier();
-    when(mockNotifier.onTheAirTv).thenReturn(testTvList);
-    when(mockNotifier.popularTv).thenReturn(testTvList);
-    when(mockNotifier.topRatedTv).thenReturn(testTvList);
-    when(mockNotifier.message).thenReturn('Error message');
+    getOnTheAirTv = MockGetOnTheAirTv();
+    getPopularTv = MockGetPopularTv();
+    getTopRatedTv = MockGetTopRatedTv();
   });
 
-  Widget makeTestableWidget(Widget body) {
-    return ChangeNotifierProvider<TvListNotifier>.value(
-      value: mockNotifier,
-      child: MaterialApp(home: body),
-    );
-  }
+  Widget makeWidget(TvCategory category) => makeTestableWidget(
+    TvListPage(category: category),
+    overrides: [
+      getOnTheAirTvProvider.overrideWithValue(getOnTheAirTv),
+      getPopularTvProvider.overrideWithValue(getPopularTv),
+      getTopRatedTvProvider.overrideWithValue(getTopRatedTv),
+    ],
+  );
 
   group('on the air', () {
-    const page = TvListPage(category: TvCategory.onTheAir);
-
     testWidgets('should fetch data and show title', (tester) async {
-      when(mockNotifier.onTheAirState).thenReturn(RequestState.loading);
+      when(getOnTheAirTv.execute()).thenAnswer((_) => pending());
 
-      await tester.pumpWidget(makeTestableWidget(page));
-      await tester.pump();
+      await tester.pumpWidget(makeWidget(TvCategory.onTheAir));
 
-      verify(mockNotifier.fetchOnTheAirTv());
+      verify(getOnTheAirTv.execute()).called(1);
       expect(find.text('On The Air TV Series'), findsOneWidget);
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
     });
 
     testWidgets('should display list when data is loaded', (tester) async {
-      when(mockNotifier.onTheAirState).thenReturn(RequestState.loaded);
+      when(getOnTheAirTv.execute()).thenAnswer((_) async => Right(testTvList));
 
-      await tester.pumpWidget(makeTestableWidget(page));
+      await tester.pumpWidget(makeWidget(TvCategory.onTheAir));
+      await tester.pump();
 
       expect(find.byType(TvCard), findsOneWidget);
     });
   });
 
   group('popular', () {
-    const page = TvListPage(category: TvCategory.popular);
-
-    testWidgets('should fetch data when page is opened', (tester) async {
-      when(mockNotifier.popularState).thenReturn(RequestState.loading);
-
-      await tester.pumpWidget(makeTestableWidget(page));
-      await tester.pump();
-
-      verify(mockNotifier.fetchPopularTv());
-    });
-
     testWidgets('should display list when data is loaded', (tester) async {
-      when(mockNotifier.popularState).thenReturn(RequestState.loaded);
+      when(getPopularTv.execute()).thenAnswer((_) async => Right(testTvList));
 
-      await tester.pumpWidget(makeTestableWidget(page));
+      await tester.pumpWidget(makeWidget(TvCategory.popular));
+      await tester.pump();
 
       expect(find.byType(ListView), findsOneWidget);
       expect(find.text(testTv.name), findsOneWidget);
     });
 
     testWidgets('should display error message when error', (tester) async {
-      when(mockNotifier.popularState).thenReturn(RequestState.error);
+      when(getPopularTv.execute())
+          .thenAnswer((_) async => const Left(ServerFailure('Error message')));
 
-      await tester.pumpWidget(makeTestableWidget(page));
+      await tester.pumpWidget(makeWidget(TvCategory.popular));
+      await tester.pump();
 
       expect(find.byKey(const Key('error_message')), findsOneWidget);
       expect(find.text('Error message'), findsOneWidget);
@@ -85,22 +76,13 @@ void main() {
   });
 
   group('top rated', () {
-    const page = TvListPage(category: TvCategory.topRated);
+    testWidgets('should fetch data and display list', (tester) async {
+      when(getTopRatedTv.execute()).thenAnswer((_) async => Right(testTvList));
 
-    testWidgets('should fetch data when page is opened', (tester) async {
-      when(mockNotifier.topRatedState).thenReturn(RequestState.loading);
-
-      await tester.pumpWidget(makeTestableWidget(page));
+      await tester.pumpWidget(makeWidget(TvCategory.topRated));
       await tester.pump();
 
-      verify(mockNotifier.fetchTopRatedTv());
-    });
-
-    testWidgets('should display list when data is loaded', (tester) async {
-      when(mockNotifier.topRatedState).thenReturn(RequestState.loaded);
-
-      await tester.pumpWidget(makeTestableWidget(page));
-
+      verify(getTopRatedTv.execute()).called(1);
       expect(find.byType(TvCard), findsOneWidget);
     });
   });

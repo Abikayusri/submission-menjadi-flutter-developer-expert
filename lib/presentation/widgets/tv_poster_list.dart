@@ -15,8 +15,8 @@ class TvPosterList extends StatelessWidget {
   final List<Tv> tvList;
   final double height;
 
-  // Detail page shares one notifier, so a recommendation must replace the
-  // current detail route instead of stacking on top of it.
+  // A recommendation replaces the current detail route so detail pages do
+  // not pile up on the back stack.
   final bool replaceRoute;
 
   @override

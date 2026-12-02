@@ -1,72 +1,67 @@
-import 'package:ditonton/common/state_enum.dart';
+import 'package:dartz/dartz.dart';
+import 'package:ditonton/common/failure.dart';
+import 'package:ditonton/domain/entities/tv.dart';
+import 'package:ditonton/injection.dart';
 import 'package:ditonton/presentation/pages/home_tv_page.dart';
 import 'package:ditonton/presentation/pages/tv_list_page.dart';
-import 'package:ditonton/presentation/provider/tv_list_notifier.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
-import 'package:provider/provider.dart';
 
 import '../../../dummy_data/dummy_tv_objects.dart';
-import 'home_tv_page_test.mocks.dart';
+import '../../../helpers/provider_test_helper.dart';
+import '../../../helpers/test_helper.mocks.dart';
 
-@GenerateMocks([TvListNotifier])
 void main() {
-  late MockTvListNotifier mockNotifier;
+  late MockGetOnTheAirTv getOnTheAirTv;
+  late MockGetPopularTv getPopularTv;
+  late MockGetTopRatedTv getTopRatedTv;
 
   setUp(() {
-    mockNotifier = MockTvListNotifier();
+    getOnTheAirTv = MockGetOnTheAirTv();
+    getPopularTv = MockGetPopularTv();
+    getTopRatedTv = MockGetTopRatedTv();
   });
 
-  void arrangeState(RequestState state) {
-    when(mockNotifier.onTheAirState).thenReturn(state);
-    when(mockNotifier.popularState).thenReturn(state);
-    when(mockNotifier.topRatedState).thenReturn(state);
-    when(mockNotifier.onTheAirTv).thenReturn(testTvList);
-    when(mockNotifier.popularTv).thenReturn(testTvList);
-    when(mockNotifier.topRatedTv).thenReturn(testTvList);
+  void arrange(Future<Either<Failure, List<Tv>>> Function() result) {
+    when(getOnTheAirTv.execute()).thenAnswer((_) => result());
+    when(getPopularTv.execute()).thenAnswer((_) => result());
+    when(getTopRatedTv.execute()).thenAnswer((_) => result());
   }
 
-  Widget makeTestableWidget(Widget body) {
-    return ChangeNotifierProvider<TvListNotifier>.value(
-      value: mockNotifier,
-      child: MaterialApp(
-        home: body,
-        onGenerateRoute: (settings) => MaterialPageRoute(
-          builder: (_) => Text('route ${settings.name} ${settings.arguments}'),
-        ),
-      ),
-    );
-  }
+  void arrangeError() =>
+      arrange(() async => const Left(ServerFailure('Failed')));
 
-  testWidgets('should fetch all tv categories when page is opened', (
+  Widget makeWidget() => makeTestableWidget(
+    const HomeTvPage(),
+    overrides: [
+      getOnTheAirTvProvider.overrideWithValue(getOnTheAirTv),
+      getPopularTvProvider.overrideWithValue(getPopularTv),
+      getTopRatedTvProvider.overrideWithValue(getTopRatedTv),
+    ],
+    onGenerateRoute: echoRoute,
+  );
+
+  testWidgets('should fetch all tv categories and show progress bars', (
     tester,
   ) async {
-    arrangeState(RequestState.loading);
+    arrange(pending);
 
-    await tester.pumpWidget(makeTestableWidget(const HomeTvPage()));
-    await tester.pump();
+    await tester.pumpWidget(makeWidget());
 
-    verify(mockNotifier.fetchOnTheAirTv());
-    verify(mockNotifier.fetchPopularTv());
-    verify(mockNotifier.fetchTopRatedTv());
-  });
-
-  testWidgets('should display progress bars when loading', (tester) async {
-    arrangeState(RequestState.loading);
-
-    await tester.pumpWidget(makeTestableWidget(const HomeTvPage()));
-
+    verify(getOnTheAirTv.execute()).called(1);
+    verify(getPopularTv.execute()).called(1);
+    verify(getTopRatedTv.execute()).called(1);
     expect(find.byType(CircularProgressIndicator), findsNWidgets(3));
   });
 
   testWidgets('should display three poster lists when data is loaded', (
     tester,
   ) async {
-    arrangeState(RequestState.loaded);
+    arrange(() async => Right(testTvList));
 
-    await tester.pumpWidget(makeTestableWidget(const HomeTvPage()));
+    await tester.pumpWidget(makeWidget());
+    await tester.pump();
 
     expect(find.text('On The Air'), findsOneWidget);
     expect(find.text('Popular'), findsOneWidget);
@@ -75,9 +70,10 @@ void main() {
   });
 
   testWidgets('should display failed text when error', (tester) async {
-    arrangeState(RequestState.error);
+    arrangeError();
 
-    await tester.pumpWidget(makeTestableWidget(const HomeTvPage()));
+    await tester.pumpWidget(makeWidget());
+    await tester.pump();
 
     expect(find.text('Failed'), findsNWidgets(3));
   });
@@ -85,9 +81,9 @@ void main() {
   testWidgets('should open tv list page when see more is tapped', (
     tester,
   ) async {
-    arrangeState(RequestState.error);
+    arrangeError();
 
-    await tester.pumpWidget(makeTestableWidget(const HomeTvPage()));
+    await tester.pumpWidget(makeWidget());
     await tester.tap(find.text('See More').at(1));
     await tester.pumpAndSettle();
 
@@ -100,9 +96,9 @@ void main() {
   testWidgets('should open search page when search icon is tapped', (
     tester,
   ) async {
-    arrangeState(RequestState.error);
+    arrangeError();
 
-    await tester.pumpWidget(makeTestableWidget(const HomeTvPage()));
+    await tester.pumpWidget(makeWidget());
     await tester.tap(find.byIcon(Icons.search));
     await tester.pumpAndSettle();
 

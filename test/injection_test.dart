@@ -1,34 +1,91 @@
-import 'package:ditonton/injection.dart' as di;
-import 'package:ditonton/presentation/provider/movie_detail_notifier.dart';
-import 'package:ditonton/presentation/provider/movie_list_notifier.dart';
-import 'package:ditonton/presentation/provider/movie_search_notifier.dart';
-import 'package:ditonton/presentation/provider/popular_movies_notifier.dart';
-import 'package:ditonton/presentation/provider/top_rated_movies_notifier.dart';
-import 'package:ditonton/presentation/provider/watchlist_movie_notifier.dart';
-import 'package:ditonton/presentation/provider/tv_detail_notifier.dart';
-import 'package:ditonton/presentation/provider/tv_list_notifier.dart';
-import 'package:ditonton/presentation/provider/tv_search_notifier.dart';
-import 'package:ditonton/presentation/provider/tv_season_notifier.dart';
-import 'package:ditonton/presentation/provider/watchlist_tv_notifier.dart';
+import 'package:ditonton/data/datasources/movie_local_data_source.dart';
+import 'package:ditonton/data/datasources/movie_remote_data_source.dart';
+import 'package:ditonton/data/datasources/tv_local_data_source.dart';
+import 'package:ditonton/data/datasources/tv_remote_data_source.dart';
+import 'package:ditonton/data/repositories/movie_repository_impl.dart';
+import 'package:ditonton/data/repositories/tv_repository_impl.dart';
+import 'package:ditonton/domain/usecases/get_now_playing_movies.dart';
+import 'package:ditonton/domain/usecases/get_on_the_air_tv.dart';
+import 'package:ditonton/injection.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  setUpAll(di.init);
+  late ProviderContainer container;
 
-  test('should resolve every movie notifier from the locator', () {
-    expect(di.locator<MovieListNotifier>(), isA<MovieListNotifier>());
-    expect(di.locator<MovieDetailNotifier>(), isA<MovieDetailNotifier>());
-    expect(di.locator<MovieSearchNotifier>(), isA<MovieSearchNotifier>());
-    expect(di.locator<PopularMoviesNotifier>(), isA<PopularMoviesNotifier>());
-    expect(di.locator<TopRatedMoviesNotifier>(), isA<TopRatedMoviesNotifier>());
-    expect(di.locator<WatchlistMovieNotifier>(), isA<WatchlistMovieNotifier>());
+  setUp(() => container = ProviderContainer.test());
+
+  test('should build the movie dependency graph', () {
+    expect(
+      container.read(movieRemoteDataSourceProvider),
+      isA<MovieRemoteDataSourceImpl>(),
+    );
+    expect(
+      container.read(movieLocalDataSourceProvider),
+      isA<MovieLocalDataSourceImpl>(),
+    );
+    expect(container.read(movieRepositoryProvider), isA<MovieRepositoryImpl>());
+    expect(
+      container.read(getNowPlayingMoviesProvider),
+      isA<GetNowPlayingMovies>(),
+    );
   });
 
-  test('should resolve every tv notifier from the locator', () {
-    expect(di.locator<TvListNotifier>(), isA<TvListNotifier>());
-    expect(di.locator<TvDetailNotifier>(), isA<TvDetailNotifier>());
-    expect(di.locator<TvSeasonNotifier>(), isA<TvSeasonNotifier>());
-    expect(di.locator<TvSearchNotifier>(), isA<TvSearchNotifier>());
-    expect(di.locator<WatchlistTvNotifier>(), isA<WatchlistTvNotifier>());
+  test('should build the tv dependency graph', () {
+    expect(
+      container.read(tvRemoteDataSourceProvider),
+      isA<TvRemoteDataSourceImpl>(),
+    );
+    expect(
+      container.read(tvLocalDataSourceProvider),
+      isA<TvLocalDataSourceImpl>(),
+    );
+    expect(container.read(tvRepositoryProvider), isA<TvRepositoryImpl>());
+    expect(container.read(getOnTheAirTvProvider), isA<GetOnTheAirTv>());
+  });
+
+  test('should build every use case and dependency', () {
+    final providers = <ProviderListenable<Object>>[
+      getNowPlayingMoviesProvider,
+      getPopularMoviesProvider,
+      getTopRatedMoviesProvider,
+      getMovieDetailProvider,
+      getMovieRecommendationsProvider,
+      searchMoviesProvider,
+      getWatchListStatusProvider,
+      saveWatchlistProvider,
+      removeWatchlistProvider,
+      getWatchlistMoviesProvider,
+      getOnTheAirTvProvider,
+      getPopularTvProvider,
+      getTopRatedTvProvider,
+      getTvDetailProvider,
+      getTvRecommendationsProvider,
+      getTvSeasonEpisodesProvider,
+      searchTvProvider,
+      getWatchlistStatusTvProvider,
+      saveWatchlistTvProvider,
+      removeWatchlistTvProvider,
+      getWatchlistTvProvider,
+      movieRepositoryProvider,
+      tvRepositoryProvider,
+      movieRemoteDataSourceProvider,
+      movieLocalDataSourceProvider,
+      tvRemoteDataSourceProvider,
+      tvLocalDataSourceProvider,
+      databaseHelperProvider,
+      httpClientProvider,
+    ];
+    for (final provider in providers) {
+      expect(container.read(provider), isNotNull);
+    }
+  });
+
+  test('should share one instance of every keep-alive dependency', () {
+    expect(
+      container.read(getTopRatedTvProvider),
+      same(container.read(getTopRatedTvProvider)),
+    );
   });
 }

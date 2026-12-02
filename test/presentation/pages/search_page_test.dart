@@ -1,70 +1,71 @@
-import 'package:ditonton/common/state_enum.dart';
-import 'package:ditonton/domain/entities/movie.dart';
+import 'package:dartz/dartz.dart';
+import 'package:ditonton/common/failure.dart';
+import 'package:ditonton/injection.dart';
 import 'package:ditonton/presentation/pages/movie_detail_page.dart';
 import 'package:ditonton/presentation/pages/search_page.dart';
-import 'package:ditonton/presentation/provider/movie_search_notifier.dart';
 import 'package:ditonton/presentation/widgets/movie_card_list.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
-import 'package:provider/provider.dart';
 
 import '../../dummy_data/dummy_objects.dart';
-import 'search_page_test.mocks.dart';
+import '../../helpers/provider_test_helper.dart';
+import '../../helpers/test_helper.mocks.dart';
 
-@GenerateMocks([MovieSearchNotifier])
 void main() {
-  late MockMovieSearchNotifier mockNotifier;
+  late MockSearchMovies searchMovies;
 
   setUp(() {
-    mockNotifier = MockMovieSearchNotifier();
+    searchMovies = MockSearchMovies();
   });
 
-  Widget makeTestableWidget() {
-    return ChangeNotifierProvider<MovieSearchNotifier>.value(
-      value: mockNotifier,
-      child: MaterialApp(
-        home: SearchPage(),
-        onGenerateRoute: (settings) => MaterialPageRoute(
-          builder: (_) => Text('route ${settings.name} ${settings.arguments}'),
-        ),
-      ),
-    );
-  }
+  Widget makeWidget() => makeTestableWidget(
+    SearchPage(),
+    overrides: [searchMoviesProvider.overrideWithValue(searchMovies)],
+    onGenerateRoute: echoRoute,
+  );
 
-  testWidgets('should search movies when query is submitted', (tester) async {
-    when(mockNotifier.state).thenReturn(RequestState.empty);
-
-    await tester.pumpWidget(makeTestableWidget());
+  Future<void> search(WidgetTester tester) async {
     await tester.enterText(find.byType(TextField), 'spiderman');
     await tester.testTextInput.receiveAction(TextInputAction.search);
+    await tester.pump();
+  }
 
-    verify(mockNotifier.fetchMovieSearch('spiderman'));
+  testWidgets('should display nothing before searching', (tester) async {
+    await tester.pumpWidget(makeWidget());
+
+    expect(find.byType(ListView), findsNothing);
+    verifyNever(searchMovies.execute(any));
   });
 
-  testWidgets('should display progress bar when loading', (tester) async {
-    when(mockNotifier.state).thenReturn(RequestState.loading);
+  testWidgets('should search movies when query is submitted', (tester) async {
+    when(searchMovies.execute('spiderman')).thenAnswer((_) => pending());
 
-    await tester.pumpWidget(makeTestableWidget());
+    await tester.pumpWidget(makeWidget());
+    await search(tester);
 
+    verify(searchMovies.execute('spiderman')).called(1);
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
   });
 
   testWidgets('should display movie cards when data is loaded', (tester) async {
-    when(mockNotifier.state).thenReturn(RequestState.loaded);
-    when(mockNotifier.searchResult).thenReturn(testMovieList);
+    when(searchMovies.execute('spiderman'))
+        .thenAnswer((_) async => Right(testMovieList));
 
-    await tester.pumpWidget(makeTestableWidget());
+    await tester.pumpWidget(makeWidget());
+    await search(tester);
+    await tester.pump();
 
     expect(find.byType(MovieCard), findsOneWidget);
   });
 
   testWidgets('should open movie detail when a card is tapped', (tester) async {
-    when(mockNotifier.state).thenReturn(RequestState.loaded);
-    when(mockNotifier.searchResult).thenReturn(testMovieList);
+    when(searchMovies.execute('spiderman'))
+        .thenAnswer((_) async => Right(testMovieList));
 
-    await tester.pumpWidget(makeTestableWidget());
+    await tester.pumpWidget(makeWidget());
+    await search(tester);
+    await tester.pump();
     await tester.tap(find.byType(MovieCard));
     await tester.pumpAndSettle();
 
@@ -74,13 +75,13 @@ void main() {
     );
   });
 
-  testWidgets('should display nothing when result is empty state', (
-    tester,
-  ) async {
-    when(mockNotifier.state).thenReturn(RequestState.error);
-    when(mockNotifier.searchResult).thenReturn(<Movie>[]);
+  testWidgets('should display nothing when search fails', (tester) async {
+    when(searchMovies.execute('spiderman'))
+        .thenAnswer((_) async => const Left(ServerFailure('Failed')));
 
-    await tester.pumpWidget(makeTestableWidget());
+    await tester.pumpWidget(makeWidget());
+    await search(tester);
+    await tester.pump();
 
     expect(find.byType(ListView), findsNothing);
   });

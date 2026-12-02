@@ -1,68 +1,85 @@
-import 'package:ditonton/common/state_enum.dart';
+import 'package:dartz/dartz.dart';
+import 'package:ditonton/common/failure.dart';
 import 'package:ditonton/domain/entities/tv.dart';
+import 'package:ditonton/injection.dart';
 import 'package:ditonton/presentation/pages/tv_detail_page.dart';
 import 'package:ditonton/presentation/pages/tv_season_page.dart';
-import 'package:ditonton/presentation/provider/tv_detail_notifier.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
-import 'package:provider/provider.dart';
 
 import '../../../dummy_data/dummy_tv_objects.dart';
-import 'tv_detail_page_test.mocks.dart';
+import '../../../helpers/provider_test_helper.dart';
+import '../../../helpers/test_helper.mocks.dart';
 
-@GenerateMocks([TvDetailNotifier])
 void main() {
-  late MockTvDetailNotifier mockNotifier;
+  late MockGetTvDetail getTvDetail;
+  late MockGetTvRecommendations getRecommendations;
+  late MockGetWatchlistStatusTv getStatus;
+  late MockSaveWatchlistTv saveWatchlist;
+  late MockRemoveWatchlistTv removeWatchlist;
+  late MockGetWatchlistTv getWatchlistTv;
 
-  const page = TvDetailPage(id: 1399);
+  const id = 1399;
 
   setUp(() {
-    mockNotifier = MockTvDetailNotifier();
+    getTvDetail = MockGetTvDetail();
+    getRecommendations = MockGetTvRecommendations();
+    getStatus = MockGetWatchlistStatusTv();
+    saveWatchlist = MockSaveWatchlistTv();
+    removeWatchlist = MockRemoveWatchlistTv();
+    getWatchlistTv = MockGetWatchlistTv();
+    when(getWatchlistTv.execute()).thenAnswer((_) async => const Right(<Tv>[]));
   });
 
   void arrangeLoaded({
     bool isAdded = false,
-    RequestState recommendationState = RequestState.loaded,
+    Future<Either<Failure, List<Tv>>> Function()? recommendations,
   }) {
-    when(mockNotifier.tvState).thenReturn(RequestState.loaded);
-    when(mockNotifier.tv).thenReturn(testTvDetail);
-    when(mockNotifier.recommendationState).thenReturn(recommendationState);
-    when(mockNotifier.recommendations).thenReturn(<Tv>[]);
-    when(mockNotifier.isAddedToWatchlist).thenReturn(isAdded);
-    when(mockNotifier.message).thenReturn('Error message');
+    when(getTvDetail.execute(id)).thenAnswer((_) async => Right(testTvDetail));
+    when(getRecommendations.execute(id)).thenAnswer(
+      (_) => recommendations?.call() ?? Future.value(const Right(<Tv>[])),
+    );
+    when(getStatus.execute(id)).thenAnswer((_) async => isAdded);
   }
 
-  Widget makeTestableWidget(Widget body) {
-    return ChangeNotifierProvider<TvDetailNotifier>.value(
-      value: mockNotifier,
-      child: MaterialApp(
-        home: body,
+  Future<void> pumpPage(WidgetTester tester) async {
+    await tester.pumpWidget(
+      makeTestableWidget(
+        const TvDetailPage(id: id),
+        overrides: [
+          getTvDetailProvider.overrideWithValue(getTvDetail),
+          getTvRecommendationsProvider.overrideWithValue(getRecommendations),
+          getWatchlistStatusTvProvider.overrideWithValue(getStatus),
+          saveWatchlistTvProvider.overrideWithValue(saveWatchlist),
+          removeWatchlistTvProvider.overrideWithValue(removeWatchlist),
+          getWatchlistTvProvider.overrideWithValue(getWatchlistTv),
+        ],
         onGenerateRoute: (settings) =>
             MaterialPageRoute(builder: (_) => Text('route ${settings.name}')),
       ),
     );
+    // One frame for the detail, one for the providers its content watches.
+    await tester.pump();
+    await tester.pump();
   }
 
-  testWidgets('should fetch detail and watchlist status when page is opened', (
+  testWidgets('should display progress bar while loading the detail', (
     tester,
   ) async {
-    when(mockNotifier.tvState).thenReturn(RequestState.loading);
+    when(getTvDetail.execute(id)).thenAnswer((_) => pending());
 
-    await tester.pumpWidget(makeTestableWidget(page));
-    await tester.pump();
+    await pumpPage(tester);
 
-    verify(mockNotifier.fetchTvDetail(1399));
-    verify(mockNotifier.loadWatchlistStatus(1399));
+    verify(getTvDetail.execute(id)).called(1);
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
   });
 
   testWidgets('should display error message when error', (tester) async {
-    when(mockNotifier.tvState).thenReturn(RequestState.error);
-    when(mockNotifier.message).thenReturn('Error message');
+    when(getTvDetail.execute(id))
+        .thenAnswer((_) async => const Left(ServerFailure('Error message')));
 
-    await tester.pumpWidget(makeTestableWidget(page));
+    await pumpPage(tester);
 
     expect(find.byKey(const Key('error_message')), findsOneWidget);
   });
@@ -70,7 +87,7 @@ void main() {
   testWidgets('should display tv detail when data is loaded', (tester) async {
     arrangeLoaded();
 
-    await tester.pumpWidget(makeTestableWidget(page));
+    await pumpPage(tester);
 
     expect(find.text(testTvDetail.name), findsOneWidget);
     expect(find.text('Drama'), findsOneWidget);
@@ -82,7 +99,7 @@ void main() {
   testWidgets('should open season page when season is tapped', (tester) async {
     arrangeLoaded();
 
-    await tester.pumpWidget(makeTestableWidget(page));
+    await pumpPage(tester);
     final seasonItem = find.ancestor(
       of: find.text(testSeason.name),
       matching: find.byType(InkWell),
@@ -94,12 +111,44 @@ void main() {
     expect(find.text('route ${TvSeasonPage.routeName}'), findsOneWidget);
   });
 
-  testWidgets('should display recommendation error message', (tester) async {
-    arrangeLoaded(recommendationState: RequestState.error);
+  testWidgets('should display recommendations when loaded', (tester) async {
+    arrangeLoaded(recommendations: () async => Right(testTvList));
 
-    await tester.pumpWidget(makeTestableWidget(page));
+    await pumpPage(tester);
+
+    expect(find.byType(ListView), findsWidgets);
+  });
+
+  testWidgets('should display recommendation loading indicator', (
+    tester,
+  ) async {
+    arrangeLoaded(recommendations: pending);
+
+    await pumpPage(tester);
+
+    expect(find.byType(CircularProgressIndicator), findsWidgets);
+  });
+
+  testWidgets('should display recommendation error message', (tester) async {
+    arrangeLoaded(
+      recommendations: () async => const Left(ServerFailure('Error message')),
+    );
+
+    await pumpPage(tester);
 
     expect(find.text('Error message'), findsOneWidget);
+  });
+
+  testWidgets('should disable watchlist button until status is loaded', (
+    tester,
+  ) async {
+    arrangeLoaded();
+    when(getStatus.execute(id)).thenAnswer((_) => pending());
+
+    await pumpPage(tester);
+
+    final button = tester.widget<FilledButton>(find.byType(FilledButton));
+    expect(button.onPressed, isNull);
   });
 
   testWidgets('should display add icon when tv not added to watchlist', (
@@ -107,7 +156,7 @@ void main() {
   ) async {
     arrangeLoaded();
 
-    await tester.pumpWidget(makeTestableWidget(page));
+    await pumpPage(tester);
 
     expect(find.byIcon(Icons.add), findsOneWidget);
   });
@@ -117,7 +166,7 @@ void main() {
   ) async {
     arrangeLoaded(isAdded: true);
 
-    await tester.pumpWidget(makeTestableWidget(page));
+    await pumpPage(tester);
 
     expect(find.byIcon(Icons.check), findsOneWidget);
   });
@@ -126,28 +175,33 @@ void main() {
     tester,
   ) async {
     arrangeLoaded();
-    when(mockNotifier.watchlistMessage).thenReturn('Added to Watchlist');
+    when(saveWatchlist.execute(testTvDetail))
+        .thenAnswer((_) async => const Right('Added to Watchlist'));
 
-    await tester.pumpWidget(makeTestableWidget(page));
+    await pumpPage(tester);
+    when(getStatus.execute(id)).thenAnswer((_) async => true);
     await tester.tap(find.byType(FilledButton));
     await tester.pump();
+    await tester.pump();
 
-    verify(mockNotifier.addWatchlist(testTvDetail));
+    verify(saveWatchlist.execute(testTvDetail)).called(1);
     expect(find.byType(SnackBar), findsOneWidget);
     expect(find.text('Added to Watchlist'), findsOneWidget);
+    expect(find.byIcon(Icons.check), findsOneWidget);
   });
 
   testWidgets('should remove from watchlist when tv is already added', (
     tester,
   ) async {
     arrangeLoaded(isAdded: true);
-    when(mockNotifier.watchlistMessage).thenReturn('Removed from Watchlist');
+    when(removeWatchlist.execute(testTvDetail))
+        .thenAnswer((_) async => const Right('Removed from Watchlist'));
 
-    await tester.pumpWidget(makeTestableWidget(page));
+    await pumpPage(tester);
     await tester.tap(find.byType(FilledButton));
     await tester.pump();
 
-    verify(mockNotifier.removeFromWatchlist(testTvDetail));
+    verify(removeWatchlist.execute(testTvDetail)).called(1);
     expect(find.text('Removed from Watchlist'), findsOneWidget);
   });
 
@@ -155,9 +209,10 @@ void main() {
     tester,
   ) async {
     arrangeLoaded();
-    when(mockNotifier.watchlistMessage).thenReturn('Failed');
+    when(saveWatchlist.execute(testTvDetail))
+        .thenAnswer((_) async => const Left(DatabaseFailure('Failed')));
 
-    await tester.pumpWidget(makeTestableWidget(page));
+    await pumpPage(tester);
     await tester.tap(find.byType(FilledButton));
     await tester.pump();
 

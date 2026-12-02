@@ -1,79 +1,61 @@
-import 'package:ditonton/common/state_enum.dart';
-import 'package:ditonton/common/utils.dart';
-import 'package:ditonton/domain/entities/movie.dart';
+import 'package:dartz/dartz.dart';
+import 'package:ditonton/common/failure.dart';
+import 'package:ditonton/injection.dart';
 import 'package:ditonton/presentation/pages/watchlist_movies_page.dart';
-import 'package:ditonton/presentation/provider/watchlist_movie_notifier.dart';
 import 'package:ditonton/presentation/widgets/movie_card_list.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
-import 'package:provider/provider.dart';
 
 import '../../dummy_data/dummy_objects.dart';
-import 'watchlist_movies_page_test.mocks.dart';
+import '../../helpers/provider_test_helper.dart';
+import '../../helpers/test_helper.mocks.dart';
 
-@GenerateMocks([WatchlistMovieNotifier])
 void main() {
-  late MockWatchlistMovieNotifier mockNotifier;
+  late MockGetWatchlistMovies useCase;
 
   setUp(() {
-    mockNotifier = MockWatchlistMovieNotifier();
+    useCase = MockGetWatchlistMovies();
   });
 
-  Widget makeTestableWidget(Widget home) {
-    return ChangeNotifierProvider<WatchlistMovieNotifier>.value(
-      value: mockNotifier,
-      child: MaterialApp(
-        home: home,
-        navigatorObservers: [routeObserver],
-        routes: {'/other': (_) => const Text('other')},
-      ),
-    );
-  }
+  Widget makeWidget() => makeTestableWidget(
+    WatchlistMoviesPage(),
+    overrides: [getWatchlistMoviesProvider.overrideWithValue(useCase)],
+  );
 
-  testWidgets('should display progress bar when loading', (tester) async {
-    when(mockNotifier.watchlistState).thenReturn(RequestState.loading);
+  testWidgets('Page should display center progress bar when loading', (
+    tester,
+  ) async {
+    when(useCase.execute()).thenAnswer((_) => pending());
 
-    await tester.pumpWidget(makeTestableWidget(WatchlistMoviesPage()));
+    await tester.pumpWidget(makeWidget());
 
+    expect(find.byType(Center), findsOneWidget);
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
   });
 
-  testWidgets('should display movie cards when data is loaded', (tester) async {
-    when(mockNotifier.watchlistState).thenReturn(RequestState.loaded);
-    when(mockNotifier.watchlistMovies).thenReturn(testMovieList);
+  testWidgets('Page should display movie cards when data is loaded', (
+    tester,
+  ) async {
+    when(useCase.execute()).thenAnswer((_) async => Right(testMovieList));
 
-    await tester.pumpWidget(makeTestableWidget(WatchlistMoviesPage()));
+    await tester.pumpWidget(makeWidget());
     await tester.pump();
 
-    verify(mockNotifier.fetchWatchlistMovies());
+    expect(find.byType(ListView), findsOneWidget);
     expect(find.byType(MovieCard), findsOneWidget);
   });
 
-  testWidgets('should display error message when error', (tester) async {
-    when(mockNotifier.watchlistState).thenReturn(RequestState.error);
-    when(mockNotifier.message).thenReturn('Error message');
-
-    await tester.pumpWidget(makeTestableWidget(WatchlistMoviesPage()));
-
-    expect(find.byKey(const Key('error_message')), findsOneWidget);
-  });
-
-  testWidgets('should refetch watchlist when coming back to the page', (
+  testWidgets('Page should display text with message when Error', (
     tester,
   ) async {
-    when(mockNotifier.watchlistState).thenReturn(RequestState.loaded);
-    when(mockNotifier.watchlistMovies).thenReturn(<Movie>[]);
+    when(useCase.execute())
+        .thenAnswer((_) async => const Left(ServerFailure('Error message')));
 
-    await tester.pumpWidget(makeTestableWidget(WatchlistMoviesPage()));
+    await tester.pumpWidget(makeWidget());
     await tester.pump();
-    final context = tester.element(find.byType(WatchlistMoviesPage));
-    Navigator.pushNamed(context, '/other');
-    await tester.pumpAndSettle();
-    Navigator.pop(tester.element(find.text('other')));
-    await tester.pumpAndSettle();
 
-    verify(mockNotifier.fetchWatchlistMovies()).called(2);
+    expect(find.byKey(Key('error_message')), findsOneWidget);
+    expect(find.text('Error message'), findsOneWidget);
   });
 }

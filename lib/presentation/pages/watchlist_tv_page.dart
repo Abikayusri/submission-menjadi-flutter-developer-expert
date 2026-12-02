@@ -1,70 +1,37 @@
-import 'package:ditonton/common/state_enum.dart';
-import 'package:ditonton/common/utils.dart';
-import 'package:ditonton/presentation/provider/watchlist_tv_notifier.dart';
+import 'package:ditonton/common/either_extension.dart';
+import 'package:ditonton/presentation/providers/tv_providers.dart';
 import 'package:ditonton/presentation/widgets/tv_card.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:provider/provider.dart';
 
-class WatchlistTvPage extends StatefulWidget {
+class WatchlistTvPage extends ConsumerWidget {
   static const routeName = '/watchlist-tv';
 
   const WatchlistTvPage({super.key});
 
   @override
-  State<WatchlistTvPage> createState() => _WatchlistTvPageState();
-}
-
-class _WatchlistTvPageState extends State<WatchlistTvPage> with RouteAware {
-  @override
-  void initState() {
-    super.initState();
-    Future.microtask(_fetchWatchlist);
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    routeObserver.subscribe(this, ModalRoute.of(context)!);
-  }
-
-  @override
-  void didPopNext() => _fetchWatchlist();
-
-  void _fetchWatchlist() {
-    if (!mounted) return;
-    context.read<WatchlistTvNotifier>().fetchWatchlistTv();
-  }
-
-  @override
-  void dispose() {
-    routeObserver.unsubscribe(this);
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
       appBar: AppBar(title: const Text('Watchlist TV Series')),
       body: Padding(
         padding: const EdgeInsets.all(8),
-        child: Consumer<WatchlistTvNotifier>(
-          builder: (context, data, child) => switch (data.watchlistTvState) {
-            RequestState.loading => const Center(
-              child: CircularProgressIndicator(),
+        child: ref
+            .watch(watchlistTvProvider)
+            .when(
+              data: (tvList) => tvList.isEmpty
+                  ? const Center(
+                      child: Text('No TV series in your watchlist yet'),
+                    )
+                  : ListView.builder(
+                      itemCount: tvList.length,
+                      itemBuilder: (context, index) => TvCard(tvList[index]),
+                    ),
+              error: (error, stackTrace) => Center(
+                key: const Key('error_message'),
+                child: Text(errorMessage(error)),
+              ),
+              loading: () => const Center(child: CircularProgressIndicator()),
             ),
-            RequestState.loaded when data.watchlistTv.isEmpty => const Center(
-              child: Text('No TV series in your watchlist yet'),
-            ),
-            RequestState.loaded => ListView.builder(
-              itemCount: data.watchlistTv.length,
-              itemBuilder: (context, index) => TvCard(data.watchlistTv[index]),
-            ),
-            _ => Center(
-              key: const Key('error_message'),
-              child: Text(data.message),
-            ),
-          },
-        ),
       ),
     );
   }

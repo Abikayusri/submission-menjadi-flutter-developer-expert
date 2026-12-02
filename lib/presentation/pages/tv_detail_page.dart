@@ -1,15 +1,15 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:ditonton/common/constants.dart';
-import 'package:ditonton/common/state_enum.dart';
+import 'package:ditonton/common/either_extension.dart';
 import 'package:ditonton/domain/entities/tv_detail.dart';
 import 'package:ditonton/presentation/pages/tv_season_page.dart';
-import 'package:ditonton/presentation/provider/tv_detail_notifier.dart';
+import 'package:ditonton/presentation/providers/tv_providers.dart';
 import 'package:ditonton/presentation/widgets/tv_poster_list.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_rating_bar/flutter_rating_bar.dart';
-import 'package:provider/provider.dart';
 
-class TvDetailPage extends StatefulWidget {
+class TvDetailPage extends ConsumerWidget {
   static const routeName = '/tv-detail';
 
   const TvDetailPage({super.key, required this.id});
@@ -17,49 +17,29 @@ class TvDetailPage extends StatefulWidget {
   final int id;
 
   @override
-  State<TvDetailPage> createState() => _TvDetailPageState();
-}
-
-class _TvDetailPageState extends State<TvDetailPage> {
-  @override
-  void initState() {
-    super.initState();
-    Future.microtask(() {
-      if (!mounted) return;
-      context.read<TvDetailNotifier>()
-        ..fetchTvDetail(widget.id)
-        ..loadWatchlistStatus(widget.id);
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
-      body: Consumer<TvDetailNotifier>(
-        builder: (context, provider, child) => switch (provider.tvState) {
-          RequestState.loading => const Center(
-            child: CircularProgressIndicator(),
+      body: ref
+          .watch(tvDetailProvider(id))
+          .when(
+            data: (tv) => SafeArea(child: _DetailContent(tv)),
+            error: (error, stackTrace) => Center(
+              key: const Key('error_message'),
+              child: Text(errorMessage(error)),
+            ),
+            loading: () => const Center(child: CircularProgressIndicator()),
           ),
-          RequestState.loaded => SafeArea(child: _DetailContent(provider)),
-          _ => Center(
-            key: const Key('error_message'),
-            child: Text(provider.message),
-          ),
-        },
-      ),
     );
   }
 }
 
 class _DetailContent extends StatelessWidget {
-  const _DetailContent(this.provider);
+  const _DetailContent(this.tv);
 
-  final TvDetailNotifier provider;
+  final TvDetail tv;
 
   @override
   Widget build(BuildContext context) {
-    final tv = provider.tv;
-
     return Stack(
       children: [
         CachedNetworkImage(
@@ -89,10 +69,7 @@ class _DetailContent extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(tv.name, style: kHeading5),
-                          _WatchlistButton(
-                            tv: tv,
-                            isAdded: provider.isAddedToWatchlist,
-                          ),
+                          _WatchlistButton(tv),
                           Text(tv.genres.map((genre) => genre.name).join(', ')),
                           Text(
                             '${tv.numberOfSeasons} Seasons • '
@@ -120,7 +97,7 @@ class _DetailContent extends StatelessWidget {
                           _SeasonList(tv),
                           const SizedBox(height: 16),
                           Text('Recommendations', style: kHeading6),
-                          _buildRecommendations(),
+                          _Recommendations(tv.id),
                         ],
                       ),
                     ),
@@ -148,56 +125,58 @@ class _DetailContent extends StatelessWidget {
       ],
     );
   }
+}
 
-  Widget _buildRecommendations() {
-    return switch (provider.recommendationState) {
-      RequestState.loading => const Center(child: CircularProgressIndicator()),
-      RequestState.error => Text(provider.message),
-      RequestState.loaded => TvPosterList(
-        provider.recommendations,
-        height: 150,
-        replaceRoute: true,
-      ),
-      RequestState.empty => const SizedBox.shrink(),
-    };
+class _Recommendations extends ConsumerWidget {
+  const _Recommendations(this.id);
+
+  final int id;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return ref
+        .watch(tvRecommendationsProvider(id))
+        .when(
+          data: (tvList) =>
+              TvPosterList(tvList, height: 150, replaceRoute: true),
+          error: (error, stackTrace) => Text(errorMessage(error)),
+          loading: () => const Center(child: CircularProgressIndicator()),
+        );
   }
 }
 
-class _WatchlistButton extends StatelessWidget {
-  const _WatchlistButton({required this.tv, required this.isAdded});
+class _WatchlistButton extends ConsumerWidget {
+  const _WatchlistButton(this.tv);
 
   final TvDetail tv;
-  final bool isAdded;
-
-  Future<void> _onPressed(BuildContext context) async {
-    final notifier = context.read<TvDetailNotifier>();
-    if (isAdded) {
-      await notifier.removeFromWatchlist(tv);
-    } else {
-      await notifier.addWatchlist(tv);
-    }
-    if (!context.mounted) return;
-
-    final message = notifier.watchlistMessage;
-    final isSuccess =
-        message == TvDetailNotifier.watchlistAddSuccessMessage ||
-        message == TvDetailNotifier.watchlistRemoveSuccessMessage;
-
-    if (isSuccess) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(message)));
-    } else {
-      showDialog(
-        context: context,
-        builder: (context) => AlertDialog(content: Text(message)),
-      );
-    }
-  }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final provider = tvWatchlistStatusProvider(tv.id);
+    final status = ref.watch(provider);
+    final isAdded = status.value ?? false;
     return FilledButton(
-      onPressed: () => _onPressed(context),
+      // Disabled until the status is known, so a tap cannot add a duplicate.
+      onPressed: !status.hasValue
+          ? null
+          : () async {
+              final notifier = ref.read(provider.notifier);
+              final result = await (isAdded
+                  ? notifier.remove(tv)
+                  : notifier.add(tv));
+              if (!context.mounted) return;
+
+              result.fold(
+                (failure) => showDialog(
+                  context: context,
+                  builder: (context) =>
+                      AlertDialog(content: Text(failure.message)),
+                ),
+                (message) =>
+                    ScaffoldMessenger.of(context)
+                        .showSnackBar(SnackBar(content: Text(message))),
+              );
+            },
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [

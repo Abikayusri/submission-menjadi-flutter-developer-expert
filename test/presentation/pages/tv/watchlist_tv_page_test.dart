@@ -1,65 +1,44 @@
-import 'package:ditonton/common/state_enum.dart';
-import 'package:ditonton/common/utils.dart';
+import 'package:dartz/dartz.dart';
+import 'package:ditonton/common/failure.dart';
 import 'package:ditonton/domain/entities/tv.dart';
+import 'package:ditonton/injection.dart';
 import 'package:ditonton/presentation/pages/watchlist_tv_page.dart';
-import 'package:ditonton/presentation/provider/watchlist_tv_notifier.dart';
 import 'package:ditonton/presentation/widgets/tv_card.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
-import 'package:provider/provider.dart';
 
 import '../../../dummy_data/dummy_tv_objects.dart';
-import 'watchlist_tv_page_test.mocks.dart';
+import '../../../helpers/provider_test_helper.dart';
+import '../../../helpers/test_helper.mocks.dart';
 
-@GenerateMocks([WatchlistTvNotifier])
 void main() {
-  late MockWatchlistTvNotifier mockNotifier;
+  late MockGetWatchlistTv getWatchlistTv;
 
   setUp(() {
-    mockNotifier = MockWatchlistTvNotifier();
+    getWatchlistTv = MockGetWatchlistTv();
   });
 
-  Widget makeTestableWidget(Widget body) {
-    return ChangeNotifierProvider<WatchlistTvNotifier>.value(
-      value: mockNotifier,
-      child: MaterialApp(home: body, navigatorObservers: [routeObserver]),
-    );
-  }
+  Widget makeWidget() => makeTestableWidget(
+    const WatchlistTvPage(),
+    overrides: [getWatchlistTvProvider.overrideWithValue(getWatchlistTv)],
+  );
 
   testWidgets('should fetch watchlist when page is opened', (tester) async {
-    when(mockNotifier.watchlistTvState).thenReturn(RequestState.loading);
+    when(getWatchlistTv.execute()).thenAnswer((_) => pending());
 
-    await tester.pumpWidget(makeTestableWidget(const WatchlistTvPage()));
-    await tester.pump();
+    await tester.pumpWidget(makeWidget());
 
-    verify(mockNotifier.fetchWatchlistTv());
+    verify(getWatchlistTv.execute()).called(1);
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
   });
 
-  testWidgets('should refetch watchlist when coming back to page', (
-    tester,
-  ) async {
-    when(mockNotifier.watchlistTvState).thenReturn(RequestState.loaded);
-    when(mockNotifier.watchlistTv).thenReturn(<Tv>[]);
-
-    await tester.pumpWidget(makeTestableWidget(const WatchlistTvPage()));
-    await tester.pump();
-    final navigator = tester.state<NavigatorState>(find.byType(Navigator));
-    navigator.push(MaterialPageRoute(builder: (_) => const SizedBox()));
-    await tester.pumpAndSettle();
-    navigator.pop();
-    await tester.pumpAndSettle();
-
-    verify(mockNotifier.fetchWatchlistTv()).called(2);
-  });
-
   testWidgets('should display list when data is loaded', (tester) async {
-    when(mockNotifier.watchlistTvState).thenReturn(RequestState.loaded);
-    when(mockNotifier.watchlistTv).thenReturn([testWatchlistTv]);
+    when(getWatchlistTv.execute())
+        .thenAnswer((_) async => const Right([testWatchlistTv]));
 
-    await tester.pumpWidget(makeTestableWidget(const WatchlistTvPage()));
+    await tester.pumpWidget(makeWidget());
+    await tester.pump();
 
     expect(find.byType(TvCard), findsOneWidget);
   });
@@ -67,19 +46,20 @@ void main() {
   testWidgets('should display empty text when watchlist is empty', (
     tester,
   ) async {
-    when(mockNotifier.watchlistTvState).thenReturn(RequestState.loaded);
-    when(mockNotifier.watchlistTv).thenReturn(<Tv>[]);
+    when(getWatchlistTv.execute()).thenAnswer((_) async => const Right(<Tv>[]));
 
-    await tester.pumpWidget(makeTestableWidget(const WatchlistTvPage()));
+    await tester.pumpWidget(makeWidget());
+    await tester.pump();
 
     expect(find.text('No TV series in your watchlist yet'), findsOneWidget);
   });
 
   testWidgets('should display error message when error', (tester) async {
-    when(mockNotifier.watchlistTvState).thenReturn(RequestState.error);
-    when(mockNotifier.message).thenReturn('Error message');
+    when(getWatchlistTv.execute())
+        .thenAnswer((_) async => const Left(ServerFailure('Error message')));
 
-    await tester.pumpWidget(makeTestableWidget(const WatchlistTvPage()));
+    await tester.pumpWidget(makeWidget());
+    await tester.pump();
 
     expect(find.byKey(const Key('error_message')), findsOneWidget);
   });

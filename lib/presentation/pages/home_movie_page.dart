@@ -9,30 +9,13 @@ import 'package:ditonton/presentation/pages/search_page.dart';
 import 'package:ditonton/presentation/pages/top_rated_movies_page.dart';
 import 'package:ditonton/presentation/pages/watchlist_movies_page.dart';
 import 'package:ditonton/presentation/pages/watchlist_tv_page.dart';
-import 'package:ditonton/presentation/provider/movie_list_notifier.dart';
-import 'package:ditonton/common/state_enum.dart';
+import 'package:ditonton/presentation/providers/movie_providers.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:provider/provider.dart';
 
-class HomeMoviePage extends StatefulWidget {
+class HomeMoviePage extends StatelessWidget {
   const HomeMoviePage({super.key});
-
-  @override
-  State<HomeMoviePage> createState() => _HomeMoviePageState();
-}
-
-class _HomeMoviePageState extends State<HomeMoviePage> {
-  @override
-  void initState() {
-    super.initState();
-    Future.microtask(() {
-      if (!mounted) return;
-      Provider.of<MovieListNotifier>(context, listen: false)
-        ..fetchNowPlayingMovies()
-        ..fetchPopularMovies()
-        ..fetchTopRatedMovies();
-    });
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -109,52 +92,19 @@ class _HomeMoviePageState extends State<HomeMoviePage> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text('Now Playing', style: kHeading6),
-              Consumer<MovieListNotifier>(
-                builder: (context, data, child) {
-                  final state = data.nowPlayingState;
-                  if (state == RequestState.loading) {
-                    return Center(child: CircularProgressIndicator());
-                  } else if (state == RequestState.loaded) {
-                    return MovieList(data.nowPlayingMovies);
-                  } else {
-                    return Text('Failed');
-                  }
-                },
-              ),
+              _MovieSection(nowPlayingMoviesProvider),
               _buildSubHeading(
                 title: 'Popular',
                 onTap: () =>
                     Navigator.pushNamed(context, PopularMoviesPage.routeName),
               ),
-              Consumer<MovieListNotifier>(
-                builder: (context, data, child) {
-                  final state = data.popularMoviesState;
-                  if (state == RequestState.loading) {
-                    return Center(child: CircularProgressIndicator());
-                  } else if (state == RequestState.loaded) {
-                    return MovieList(data.popularMovies);
-                  } else {
-                    return Text('Failed');
-                  }
-                },
-              ),
+              _MovieSection(popularMoviesProvider),
               _buildSubHeading(
                 title: 'Top Rated',
                 onTap: () =>
                     Navigator.pushNamed(context, TopRatedMoviesPage.routeName),
               ),
-              Consumer<MovieListNotifier>(
-                builder: (context, data, child) {
-                  final state = data.topRatedMoviesState;
-                  if (state == RequestState.loading) {
-                    return Center(child: CircularProgressIndicator());
-                  } else if (state == RequestState.loaded) {
-                    return MovieList(data.topRatedMovies);
-                  } else {
-                    return Text('Failed');
-                  }
-                },
-              ),
+              _MovieSection(topRatedMoviesProvider),
             ],
           ),
         ),
@@ -178,6 +128,23 @@ class _HomeMoviePageState extends State<HomeMoviePage> {
         ),
       ],
     );
+  }
+}
+
+class _MovieSection extends ConsumerWidget {
+  const _MovieSection(this.provider);
+
+  final ProviderListenable<AsyncValue<List<Movie>>> provider;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return ref
+        .watch(provider)
+        .when(
+          data: MovieList.new,
+          error: (error, stackTrace) => const Text('Failed'),
+          loading: () => const Center(child: CircularProgressIndicator()),
+        );
   }
 }
 

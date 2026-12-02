@@ -1,34 +1,17 @@
 import 'package:ditonton/common/constants.dart';
-import 'package:ditonton/common/state_enum.dart';
 import 'package:ditonton/domain/entities/tv.dart';
 import 'package:ditonton/presentation/pages/search_tv_page.dart';
 import 'package:ditonton/presentation/pages/tv_list_page.dart';
-import 'package:ditonton/presentation/provider/tv_list_notifier.dart';
+import 'package:ditonton/presentation/providers/tv_providers.dart';
 import 'package:ditonton/presentation/widgets/tv_poster_list.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 
-class HomeTvPage extends StatefulWidget {
+class HomeTvPage extends StatelessWidget {
   static const routeName = '/home-tv';
 
   const HomeTvPage({super.key});
-
-  @override
-  State<HomeTvPage> createState() => _HomeTvPageState();
-}
-
-class _HomeTvPageState extends State<HomeTvPage> {
-  @override
-  void initState() {
-    super.initState();
-    Future.microtask(() {
-      if (!mounted) return;
-      context.read<TvListNotifier>()
-        ..fetchOnTheAirTv()
-        ..fetchPopularTv()
-        ..fetchTopRatedTv();
-    });
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -46,18 +29,16 @@ class _HomeTvPageState extends State<HomeTvPage> {
       body: Padding(
         padding: const EdgeInsets.all(8),
         child: SingleChildScrollView(
-          child: Consumer<TvListNotifier>(
-            builder: (context, data, child) => Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _SubHeading(category: TvCategory.onTheAir),
-                _TvSection(state: data.onTheAirState, tvList: data.onTheAirTv),
-                _SubHeading(category: TvCategory.popular),
-                _TvSection(state: data.popularState, tvList: data.popularTv),
-                _SubHeading(category: TvCategory.topRated),
-                _TvSection(state: data.topRatedState, tvList: data.topRatedTv),
-              ],
-            ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const _SubHeading(category: TvCategory.onTheAir),
+              _TvSection(onTheAirTvProvider),
+              const _SubHeading(category: TvCategory.popular),
+              _TvSection(popularTvProvider),
+              const _SubHeading(category: TvCategory.topRated),
+              _TvSection(topRatedTvProvider),
+            ],
           ),
         ),
       ),
@@ -94,18 +75,19 @@ class _SubHeading extends StatelessWidget {
   }
 }
 
-class _TvSection extends StatelessWidget {
-  const _TvSection({required this.state, required this.tvList});
+class _TvSection extends ConsumerWidget {
+  const _TvSection(this.provider);
 
-  final RequestState state;
-  final List<Tv> tvList;
+  final ProviderListenable<AsyncValue<List<Tv>>> provider;
 
   @override
-  Widget build(BuildContext context) {
-    return switch (state) {
-      RequestState.loading => const Center(child: CircularProgressIndicator()),
-      RequestState.loaded => TvPosterList(tvList),
-      _ => const Text('Failed'),
-    };
+  Widget build(BuildContext context, WidgetRef ref) {
+    return ref
+        .watch(provider)
+        .when(
+          data: TvPosterList.new,
+          error: (error, stackTrace) => const Text('Failed'),
+          loading: () => const Center(child: CircularProgressIndicator()),
+        );
   }
 }

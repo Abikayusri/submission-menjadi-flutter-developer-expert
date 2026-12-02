@@ -26,11 +26,11 @@ lib/
 ├── common/        konstanta, failure, state, route observer
 ├── data/          data source (remote & SQLite), model, implementasi repository
 ├── domain/        entity, kontrak repository, use case
-└── presentation/  halaman, widget, dan notifier (provider)
+└── presentation/  halaman, widget, dan provider Riverpod
 ```
 
-- State management: `provider` (`ChangeNotifier`)
-- Dependency injection: `get_it` (lihat `lib/injection.dart`)
+- State management: `flutter_riverpod` dengan code generation (`@riverpod`, jalankan `dart run build_runner build` setelah mengubah provider)
+- Dependency injection: provider Riverpod (lihat `lib/injection.dart`)
 - Penyimpanan lokal: `sqflite`, skema database versi 2 dengan migrasi untuk tabel watchlist TV
 - Error handling: `dartz` (`Either<Failure, T>`)
 

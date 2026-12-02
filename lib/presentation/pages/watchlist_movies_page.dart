@@ -1,80 +1,34 @@
-import 'package:ditonton/common/state_enum.dart';
-import 'package:ditonton/common/utils.dart';
-import 'package:ditonton/presentation/provider/watchlist_movie_notifier.dart';
+import 'package:ditonton/common/either_extension.dart';
+import 'package:ditonton/presentation/providers/movie_providers.dart';
 import 'package:ditonton/presentation/widgets/movie_card_list.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:provider/provider.dart';
 
-class WatchlistMoviesPage extends StatefulWidget {
+class WatchlistMoviesPage extends ConsumerWidget {
   static const routeName = '/watchlist-movie';
 
   const WatchlistMoviesPage({super.key});
 
   @override
-  State<WatchlistMoviesPage> createState() => _WatchlistMoviesPageState();
-}
-
-class _WatchlistMoviesPageState extends State<WatchlistMoviesPage>
-    with RouteAware {
-  @override
-  void initState() {
-    super.initState();
-    Future.microtask(() {
-      if (!mounted) return;
-      Provider.of<WatchlistMovieNotifier>(
-        context,
-        listen: false,
-      ).fetchWatchlistMovies();
-    });
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    routeObserver.subscribe(this, ModalRoute.of(context)!);
-  }
-
-  @override
-  void didPopNext() {
-    Provider.of<WatchlistMovieNotifier>(
-      context,
-      listen: false,
-    ).fetchWatchlistMovies();
-  }
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
       appBar: AppBar(title: Text('Watchlist')),
       body: Padding(
         padding: const EdgeInsets.all(8.0),
-        child: Consumer<WatchlistMovieNotifier>(
-          builder: (context, data, child) {
-            if (data.watchlistState == RequestState.loading) {
-              return Center(child: CircularProgressIndicator());
-            } else if (data.watchlistState == RequestState.loaded) {
-              return ListView.builder(
-                itemBuilder: (context, index) {
-                  final movie = data.watchlistMovies[index];
-                  return MovieCard(movie);
-                },
-                itemCount: data.watchlistMovies.length,
-              );
-            } else {
-              return Center(
+        child: ref
+            .watch(watchlistMoviesProvider)
+            .when(
+              data: (movies) => ListView.builder(
+                itemBuilder: (context, index) => MovieCard(movies[index]),
+                itemCount: movies.length,
+              ),
+              error: (error, stackTrace) => Center(
                 key: Key('error_message'),
-                child: Text(data.message),
-              );
-            }
-          },
-        ),
+                child: Text(errorMessage(error)),
+              ),
+              loading: () => Center(child: CircularProgressIndicator()),
+            ),
       ),
     );
-  }
-
-  @override
-  void dispose() {
-    routeObserver.unsubscribe(this);
-    super.dispose();
   }
 }
