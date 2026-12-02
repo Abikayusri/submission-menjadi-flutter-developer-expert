@@ -1,9 +1,10 @@
 import 'package:ditonton/common/constants.dart';
-import 'package:ditonton/common/state_enum.dart';
-import 'package:ditonton/presentation/provider/tv_search_notifier.dart';
+import 'package:ditonton/common/request_state.dart';
+import 'package:ditonton/domain/entities/tv.dart';
+import 'package:ditonton/presentation/bloc/tv/tv_search_bloc.dart';
 import 'package:ditonton/presentation/widgets/tv_card.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 class SearchTvPage extends StatelessWidget {
   static const routeName = '/search-tv';
@@ -21,7 +22,7 @@ class SearchTvPage extends StatelessWidget {
           children: [
             TextField(
               onSubmitted: (query) =>
-                  context.read<TvSearchNotifier>().fetchTvSearch(query),
+                  context.read<TvSearchBloc>().add(TvSearchSubmitted(query)),
               decoration: const InputDecoration(
                 hintText: 'Search title',
                 prefixIcon: Icon(Icons.search),
@@ -32,24 +33,23 @@ class SearchTvPage extends StatelessWidget {
             const SizedBox(height: 16),
             Text('Search Result', style: kHeading6),
             Expanded(
-              child: Consumer<TvSearchNotifier>(
-                builder: (context, data, child) => switch (data.state) {
-                  RequestState.loading => const Center(
+              child: BlocBuilder<TvSearchBloc, RequestState<List<Tv>>>(
+                builder: (context, state) => switch (state) {
+                  RequestLoading() => const Center(
                     child: CircularProgressIndicator(),
                   ),
-                  RequestState.loaded when data.searchResult.isEmpty =>
+                  RequestLoaded(data: final result) when result.isEmpty =>
                     const Center(child: Text('No TV series found')),
-                  RequestState.loaded => ListView.builder(
+                  RequestLoaded(data: final result) => ListView.builder(
                     padding: const EdgeInsets.all(8),
-                    itemCount: data.searchResult.length,
-                    itemBuilder: (context, index) =>
-                        TvCard(data.searchResult[index]),
+                    itemCount: result.length,
+                    itemBuilder: (context, index) => TvCard(result[index]),
                   ),
-                  RequestState.error => Center(
+                  RequestError(:final message) => Center(
                     key: const Key('error_message'),
-                    child: Text(data.message),
+                    child: Text(message),
                   ),
-                  RequestState.empty => const SizedBox.shrink(),
+                  RequestEmpty() => const SizedBox.shrink(),
                 },
               ),
             ),

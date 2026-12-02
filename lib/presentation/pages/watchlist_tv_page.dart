@@ -1,9 +1,11 @@
-import 'package:ditonton/common/state_enum.dart';
+import 'package:ditonton/common/request_state.dart';
 import 'package:ditonton/common/utils.dart';
-import 'package:ditonton/presentation/provider/watchlist_tv_notifier.dart';
+import 'package:ditonton/domain/entities/tv.dart';
+import 'package:ditonton/presentation/bloc/list_bloc.dart';
+import 'package:ditonton/presentation/bloc/tv/tv_list_blocs.dart';
 import 'package:ditonton/presentation/widgets/tv_card.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 class WatchlistTvPage extends StatefulWidget {
   static const routeName = '/watchlist-tv';
@@ -18,7 +20,7 @@ class _WatchlistTvPageState extends State<WatchlistTvPage> with RouteAware {
   @override
   void initState() {
     super.initState();
-    Future.microtask(_fetchWatchlist);
+    _fetchWatchlist();
   }
 
   @override
@@ -30,10 +32,8 @@ class _WatchlistTvPageState extends State<WatchlistTvPage> with RouteAware {
   @override
   void didPopNext() => _fetchWatchlist();
 
-  void _fetchWatchlist() {
-    if (!mounted) return;
-    context.read<WatchlistTvNotifier>().fetchWatchlistTv();
-  }
+  void _fetchWatchlist() =>
+      context.read<WatchlistTvBloc>().add(const FetchList());
 
   @override
   void dispose() {
@@ -47,22 +47,22 @@ class _WatchlistTvPageState extends State<WatchlistTvPage> with RouteAware {
       appBar: AppBar(title: const Text('Watchlist TV Series')),
       body: Padding(
         padding: const EdgeInsets.all(8),
-        child: Consumer<WatchlistTvNotifier>(
-          builder: (context, data, child) => switch (data.watchlistTvState) {
-            RequestState.loading => const Center(
+        child: BlocBuilder<WatchlistTvBloc, RequestState<List<Tv>>>(
+          builder: (context, state) => switch (state) {
+            RequestLoading() => const Center(
               child: CircularProgressIndicator(),
             ),
-            RequestState.loaded when data.watchlistTv.isEmpty => const Center(
-              child: Text('No TV series in your watchlist yet'),
+            RequestLoaded(data: final tvList) when tvList.isEmpty =>
+              const Center(child: Text('No TV series in your watchlist yet')),
+            RequestLoaded(data: final tvList) => ListView.builder(
+              itemCount: tvList.length,
+              itemBuilder: (context, index) => TvCard(tvList[index]),
             ),
-            RequestState.loaded => ListView.builder(
-              itemCount: data.watchlistTv.length,
-              itemBuilder: (context, index) => TvCard(data.watchlistTv[index]),
-            ),
-            _ => Center(
+            RequestError(:final message) => Center(
               key: const Key('error_message'),
-              child: Text(data.message),
+              child: Text(message),
             ),
+            RequestEmpty() => const SizedBox.shrink(),
           },
         ),
       ),

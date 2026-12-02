@@ -1,8 +1,10 @@
-import 'package:ditonton/common/state_enum.dart';
-import 'package:ditonton/presentation/provider/popular_movies_notifier.dart';
+import 'package:ditonton/common/request_state.dart';
+import 'package:ditonton/domain/entities/movie.dart';
+import 'package:ditonton/presentation/bloc/list_bloc.dart';
+import 'package:ditonton/presentation/bloc/movie/movie_list_blocs.dart';
 import 'package:ditonton/presentation/widgets/movie_card_list.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:provider/provider.dart';
 
 class PopularMoviesPage extends StatefulWidget {
   static const routeName = '/popular-movie';
@@ -17,13 +19,7 @@ class _PopularMoviesPageState extends State<PopularMoviesPage> {
   @override
   void initState() {
     super.initState();
-    Future.microtask(() {
-      if (!mounted) return;
-      Provider.of<PopularMoviesNotifier>(
-        context,
-        listen: false,
-      ).fetchPopularMovies();
-    });
+    context.read<PopularMoviesBloc>().add(const FetchList());
   }
 
   @override
@@ -32,24 +28,18 @@ class _PopularMoviesPageState extends State<PopularMoviesPage> {
       appBar: AppBar(title: Text('Popular Movies')),
       body: Padding(
         padding: const EdgeInsets.all(8.0),
-        child: Consumer<PopularMoviesNotifier>(
-          builder: (context, data, child) {
-            if (data.state == RequestState.loading) {
-              return Center(child: CircularProgressIndicator());
-            } else if (data.state == RequestState.loaded) {
-              return ListView.builder(
-                itemBuilder: (context, index) {
-                  final movie = data.movies[index];
-                  return MovieCard(movie);
-                },
-                itemCount: data.movies.length,
-              );
-            } else {
-              return Center(
-                key: Key('error_message'),
-                child: Text(data.message),
-              );
-            }
+        child: BlocBuilder<PopularMoviesBloc, RequestState<List<Movie>>>(
+          builder: (context, state) => switch (state) {
+            RequestLoading() => Center(child: CircularProgressIndicator()),
+            RequestLoaded(data: final movies) => ListView.builder(
+              itemBuilder: (context, index) => MovieCard(movies[index]),
+              itemCount: movies.length,
+            ),
+            RequestError(:final message) => Center(
+              key: Key('error_message'),
+              child: Text(message),
+            ),
+            RequestEmpty() => SizedBox.shrink(),
           },
         ),
       ),

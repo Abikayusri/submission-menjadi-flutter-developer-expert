@@ -2,7 +2,6 @@ import 'package:ditonton/injection.dart' as di;
 import 'package:ditonton/main.dart';
 import 'package:ditonton/presentation/pages/home_tv_page.dart';
 import 'package:ditonton/presentation/pages/tv_detail_page.dart';
-import 'package:ditonton/presentation/provider/tv_detail_notifier.dart';
 import 'package:ditonton/presentation/widgets/tv_card.dart';
 import 'package:ditonton/presentation/widgets/tv_poster_list.dart';
 import 'package:material_ui/material_ui.dart';
@@ -72,10 +71,7 @@ void main() {
         .first;
     await tester.tap(firstPoster);
 
-    await tapWatchlistButton(
-      tester,
-      TvDetailNotifier.watchlistAddSuccessMessage,
-    );
+    await tapWatchlistButton(tester, 'Added to Watchlist');
     expect(find.byIcon(Icons.check), findsOneWidget);
 
     await tester.tap(find.byIcon(Icons.arrow_back));
@@ -88,10 +84,7 @@ void main() {
     expect(find.byType(TvCard), findsOneWidget);
 
     await tester.tap(find.byType(TvCard));
-    await tapWatchlistButton(
-      tester,
-      TvDetailNotifier.watchlistRemoveSuccessMessage,
-    );
+    await tapWatchlistButton(tester, 'Removed from Watchlist');
     expect(find.byIcon(Icons.add), findsOneWidget);
 
     await tester.tap(find.byIcon(Icons.arrow_back));

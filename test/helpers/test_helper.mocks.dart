@@ -3,12 +3,12 @@
 // Do not manually edit this file.
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
-import 'dart:async' as _i7;
-import 'dart:convert' as _i27;
-import 'dart:typed_data' as _i28;
+import 'dart:async' as _i8;
+import 'dart:convert' as _i48;
+import 'dart:typed_data' as _i49;
 
 import 'package:dartz/dartz.dart' as _i2;
-import 'package:ditonton/common/failure.dart' as _i8;
+import 'package:ditonton/common/failure.dart' as _i9;
 import 'package:ditonton/data/datasources/db/database_helper.dart' as _i25;
 import 'package:ditonton/data/datasources/movie_local_data_source.dart' as _i17;
 import 'package:ditonton/data/datasources/movie_remote_data_source.dart'
@@ -23,13 +23,35 @@ import 'package:ditonton/data/models/tv_detail_model.dart' as _i4;
 import 'package:ditonton/data/models/tv_model.dart' as _i21;
 import 'package:ditonton/data/models/tv_table.dart' as _i24;
 import 'package:ditonton/domain/entities/episode.dart' as _i14;
-import 'package:ditonton/domain/entities/movie.dart' as _i9;
-import 'package:ditonton/domain/entities/movie_detail.dart' as _i10;
+import 'package:ditonton/domain/entities/movie.dart' as _i10;
+import 'package:ditonton/domain/entities/movie_detail.dart' as _i11;
 import 'package:ditonton/domain/entities/tv.dart' as _i12;
 import 'package:ditonton/domain/entities/tv_detail.dart' as _i13;
-import 'package:ditonton/domain/repositories/movie_repository.dart' as _i6;
-import 'package:ditonton/domain/repositories/tv_repository.dart' as _i11;
-import 'package:http/http.dart' as _i5;
+import 'package:ditonton/domain/repositories/movie_repository.dart' as _i5;
+import 'package:ditonton/domain/repositories/tv_repository.dart' as _i6;
+import 'package:ditonton/domain/usecases/get_movie_detail.dart' as _i27;
+import 'package:ditonton/domain/usecases/get_movie_recommendations.dart'
+    as _i28;
+import 'package:ditonton/domain/usecases/get_now_playing_movies.dart' as _i29;
+import 'package:ditonton/domain/usecases/get_on_the_air_tv.dart' as _i37;
+import 'package:ditonton/domain/usecases/get_popular_movies.dart' as _i30;
+import 'package:ditonton/domain/usecases/get_popular_tv.dart' as _i38;
+import 'package:ditonton/domain/usecases/get_top_rated_movies.dart' as _i31;
+import 'package:ditonton/domain/usecases/get_top_rated_tv.dart' as _i39;
+import 'package:ditonton/domain/usecases/get_tv_detail.dart' as _i40;
+import 'package:ditonton/domain/usecases/get_tv_recommendations.dart' as _i41;
+import 'package:ditonton/domain/usecases/get_tv_season_episodes.dart' as _i42;
+import 'package:ditonton/domain/usecases/get_watchlist_movies.dart' as _i32;
+import 'package:ditonton/domain/usecases/get_watchlist_status.dart' as _i33;
+import 'package:ditonton/domain/usecases/get_watchlist_status_tv.dart' as _i43;
+import 'package:ditonton/domain/usecases/get_watchlist_tv.dart' as _i44;
+import 'package:ditonton/domain/usecases/remove_watchlist.dart' as _i34;
+import 'package:ditonton/domain/usecases/remove_watchlist_tv.dart' as _i45;
+import 'package:ditonton/domain/usecases/save_watchlist.dart' as _i35;
+import 'package:ditonton/domain/usecases/save_watchlist_tv.dart' as _i46;
+import 'package:ditonton/domain/usecases/search_movies.dart' as _i36;
+import 'package:ditonton/domain/usecases/search_tv.dart' as _i47;
+import 'package:http/http.dart' as _i7;
 import 'package:mockito/mockito.dart' as _i1;
 import 'package:mockito/src/dummies.dart' as _i19;
 import 'package:sqflite/sqflite.dart' as _i26;
@@ -67,283 +89,298 @@ class _FakeTvDetailResponse_2 extends _i1.SmartFake
     : super(parent, parentInvocation);
 }
 
-class _FakeResponse_3 extends _i1.SmartFake implements _i5.Response {
-  _FakeResponse_3(Object parent, Invocation parentInvocation)
+class _FakeMovieRepository_3 extends _i1.SmartFake
+    implements _i5.MovieRepository {
+  _FakeMovieRepository_3(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeStreamedResponse_4 extends _i1.SmartFake
-    implements _i5.StreamedResponse {
-  _FakeStreamedResponse_4(Object parent, Invocation parentInvocation)
+class _FakeTvRepository_4 extends _i1.SmartFake implements _i6.TvRepository {
+  _FakeTvRepository_4(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
+}
+
+class _FakeResponse_5 extends _i1.SmartFake implements _i7.Response {
+  _FakeResponse_5(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
+}
+
+class _FakeStreamedResponse_6 extends _i1.SmartFake
+    implements _i7.StreamedResponse {
+  _FakeStreamedResponse_6(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
 /// A class which mocks [MovieRepository].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockMovieRepository extends _i1.Mock implements _i6.MovieRepository {
+class MockMovieRepository extends _i1.Mock implements _i5.MovieRepository {
   MockMovieRepository() {
     _i1.throwOnMissingStub(this);
   }
 
   @override
-  _i7.Future<_i2.Either<_i8.Failure, List<_i9.Movie>>> getNowPlayingMovies() =>
+  _i8.Future<_i2.Either<_i9.Failure, List<_i10.Movie>>> getNowPlayingMovies() =>
       (super.noSuchMethod(
         Invocation.method(#getNowPlayingMovies, []),
-        returnValue: _i7.Future<_i2.Either<_i8.Failure, List<_i9.Movie>>>.value(
-          _FakeEither_0<_i8.Failure, List<_i9.Movie>>(
-            this,
-            Invocation.method(#getNowPlayingMovies, []),
-          ),
-        ),
-      ) as _i7.Future<_i2.Either<_i8.Failure, List<_i9.Movie>>>);
+        returnValue:
+            _i8.Future<_i2.Either<_i9.Failure, List<_i10.Movie>>>.value(
+              _FakeEither_0<_i9.Failure, List<_i10.Movie>>(
+                this,
+                Invocation.method(#getNowPlayingMovies, []),
+              ),
+            ),
+      ) as _i8.Future<_i2.Either<_i9.Failure, List<_i10.Movie>>>);
 
   @override
-  _i7.Future<_i2.Either<_i8.Failure, List<_i9.Movie>>> getPopularMovies() =>
+  _i8.Future<_i2.Either<_i9.Failure, List<_i10.Movie>>> getPopularMovies() =>
       (super.noSuchMethod(
         Invocation.method(#getPopularMovies, []),
-        returnValue: _i7.Future<_i2.Either<_i8.Failure, List<_i9.Movie>>>.value(
-          _FakeEither_0<_i8.Failure, List<_i9.Movie>>(
-            this,
-            Invocation.method(#getPopularMovies, []),
-          ),
-        ),
-      ) as _i7.Future<_i2.Either<_i8.Failure, List<_i9.Movie>>>);
+        returnValue:
+            _i8.Future<_i2.Either<_i9.Failure, List<_i10.Movie>>>.value(
+              _FakeEither_0<_i9.Failure, List<_i10.Movie>>(
+                this,
+                Invocation.method(#getPopularMovies, []),
+              ),
+            ),
+      ) as _i8.Future<_i2.Either<_i9.Failure, List<_i10.Movie>>>);
 
   @override
-  _i7.Future<_i2.Either<_i8.Failure, List<_i9.Movie>>> getTopRatedMovies() =>
+  _i8.Future<_i2.Either<_i9.Failure, List<_i10.Movie>>> getTopRatedMovies() =>
       (super.noSuchMethod(
         Invocation.method(#getTopRatedMovies, []),
-        returnValue: _i7.Future<_i2.Either<_i8.Failure, List<_i9.Movie>>>.value(
-          _FakeEither_0<_i8.Failure, List<_i9.Movie>>(
-            this,
-            Invocation.method(#getTopRatedMovies, []),
-          ),
-        ),
-      ) as _i7.Future<_i2.Either<_i8.Failure, List<_i9.Movie>>>);
+        returnValue:
+            _i8.Future<_i2.Either<_i9.Failure, List<_i10.Movie>>>.value(
+              _FakeEither_0<_i9.Failure, List<_i10.Movie>>(
+                this,
+                Invocation.method(#getTopRatedMovies, []),
+              ),
+            ),
+      ) as _i8.Future<_i2.Either<_i9.Failure, List<_i10.Movie>>>);
 
   @override
-  _i7.Future<_i2.Either<_i8.Failure, _i10.MovieDetail>> getMovieDetail(
+  _i8.Future<_i2.Either<_i9.Failure, _i11.MovieDetail>> getMovieDetail(
     int? id,
   ) => (super.noSuchMethod(
     Invocation.method(#getMovieDetail, [id]),
-    returnValue: _i7.Future<_i2.Either<_i8.Failure, _i10.MovieDetail>>.value(
-      _FakeEither_0<_i8.Failure, _i10.MovieDetail>(
+    returnValue: _i8.Future<_i2.Either<_i9.Failure, _i11.MovieDetail>>.value(
+      _FakeEither_0<_i9.Failure, _i11.MovieDetail>(
         this,
         Invocation.method(#getMovieDetail, [id]),
       ),
     ),
-  ) as _i7.Future<_i2.Either<_i8.Failure, _i10.MovieDetail>>);
+  ) as _i8.Future<_i2.Either<_i9.Failure, _i11.MovieDetail>>);
 
   @override
-  _i7.Future<_i2.Either<_i8.Failure, List<_i9.Movie>>> getMovieRecommendations(
+  _i8.Future<_i2.Either<_i9.Failure, List<_i10.Movie>>> getMovieRecommendations(
     int? id,
   ) => (super.noSuchMethod(
     Invocation.method(#getMovieRecommendations, [id]),
-    returnValue: _i7.Future<_i2.Either<_i8.Failure, List<_i9.Movie>>>.value(
-      _FakeEither_0<_i8.Failure, List<_i9.Movie>>(
+    returnValue: _i8.Future<_i2.Either<_i9.Failure, List<_i10.Movie>>>.value(
+      _FakeEither_0<_i9.Failure, List<_i10.Movie>>(
         this,
         Invocation.method(#getMovieRecommendations, [id]),
       ),
     ),
-  ) as _i7.Future<_i2.Either<_i8.Failure, List<_i9.Movie>>>);
+  ) as _i8.Future<_i2.Either<_i9.Failure, List<_i10.Movie>>>);
 
   @override
-  _i7.Future<_i2.Either<_i8.Failure, List<_i9.Movie>>> searchMovies(
+  _i8.Future<_i2.Either<_i9.Failure, List<_i10.Movie>>> searchMovies(
     String? query,
   ) => (super.noSuchMethod(
     Invocation.method(#searchMovies, [query]),
-    returnValue: _i7.Future<_i2.Either<_i8.Failure, List<_i9.Movie>>>.value(
-      _FakeEither_0<_i8.Failure, List<_i9.Movie>>(
+    returnValue: _i8.Future<_i2.Either<_i9.Failure, List<_i10.Movie>>>.value(
+      _FakeEither_0<_i9.Failure, List<_i10.Movie>>(
         this,
         Invocation.method(#searchMovies, [query]),
       ),
     ),
-  ) as _i7.Future<_i2.Either<_i8.Failure, List<_i9.Movie>>>);
+  ) as _i8.Future<_i2.Either<_i9.Failure, List<_i10.Movie>>>);
 
   @override
-  _i7.Future<_i2.Either<_i8.Failure, String>> saveWatchlist(
-    _i10.MovieDetail? movie,
+  _i8.Future<_i2.Either<_i9.Failure, String>> saveWatchlist(
+    _i11.MovieDetail? movie,
   ) => (super.noSuchMethod(
     Invocation.method(#saveWatchlist, [movie]),
-    returnValue: _i7.Future<_i2.Either<_i8.Failure, String>>.value(
-      _FakeEither_0<_i8.Failure, String>(
+    returnValue: _i8.Future<_i2.Either<_i9.Failure, String>>.value(
+      _FakeEither_0<_i9.Failure, String>(
         this,
         Invocation.method(#saveWatchlist, [movie]),
       ),
     ),
-  ) as _i7.Future<_i2.Either<_i8.Failure, String>>);
+  ) as _i8.Future<_i2.Either<_i9.Failure, String>>);
 
   @override
-  _i7.Future<_i2.Either<_i8.Failure, String>> removeWatchlist(
-    _i10.MovieDetail? movie,
+  _i8.Future<_i2.Either<_i9.Failure, String>> removeWatchlist(
+    _i11.MovieDetail? movie,
   ) => (super.noSuchMethod(
     Invocation.method(#removeWatchlist, [movie]),
-    returnValue: _i7.Future<_i2.Either<_i8.Failure, String>>.value(
-      _FakeEither_0<_i8.Failure, String>(
+    returnValue: _i8.Future<_i2.Either<_i9.Failure, String>>.value(
+      _FakeEither_0<_i9.Failure, String>(
         this,
         Invocation.method(#removeWatchlist, [movie]),
       ),
     ),
-  ) as _i7.Future<_i2.Either<_i8.Failure, String>>);
+  ) as _i8.Future<_i2.Either<_i9.Failure, String>>);
 
   @override
-  _i7.Future<bool> isAddedToWatchlist(int? id) => (super.noSuchMethod(
+  _i8.Future<bool> isAddedToWatchlist(int? id) => (super.noSuchMethod(
     Invocation.method(#isAddedToWatchlist, [id]),
-    returnValue: _i7.Future<bool>.value(false),
-  ) as _i7.Future<bool>);
+    returnValue: _i8.Future<bool>.value(false),
+  ) as _i8.Future<bool>);
 
   @override
-  _i7.Future<_i2.Either<_i8.Failure, List<_i9.Movie>>> getWatchlistMovies() =>
+  _i8.Future<_i2.Either<_i9.Failure, List<_i10.Movie>>> getWatchlistMovies() =>
       (super.noSuchMethod(
         Invocation.method(#getWatchlistMovies, []),
-        returnValue: _i7.Future<_i2.Either<_i8.Failure, List<_i9.Movie>>>.value(
-          _FakeEither_0<_i8.Failure, List<_i9.Movie>>(
-            this,
-            Invocation.method(#getWatchlistMovies, []),
-          ),
-        ),
-      ) as _i7.Future<_i2.Either<_i8.Failure, List<_i9.Movie>>>);
+        returnValue:
+            _i8.Future<_i2.Either<_i9.Failure, List<_i10.Movie>>>.value(
+              _FakeEither_0<_i9.Failure, List<_i10.Movie>>(
+                this,
+                Invocation.method(#getWatchlistMovies, []),
+              ),
+            ),
+      ) as _i8.Future<_i2.Either<_i9.Failure, List<_i10.Movie>>>);
 }
 
 /// A class which mocks [TvRepository].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockTvRepository extends _i1.Mock implements _i11.TvRepository {
+class MockTvRepository extends _i1.Mock implements _i6.TvRepository {
   MockTvRepository() {
     _i1.throwOnMissingStub(this);
   }
 
   @override
-  _i7.Future<_i2.Either<_i8.Failure, List<_i12.Tv>>> getOnTheAirTv() =>
+  _i8.Future<_i2.Either<_i9.Failure, List<_i12.Tv>>> getOnTheAirTv() =>
       (super.noSuchMethod(
         Invocation.method(#getOnTheAirTv, []),
-        returnValue: _i7.Future<_i2.Either<_i8.Failure, List<_i12.Tv>>>.value(
-          _FakeEither_0<_i8.Failure, List<_i12.Tv>>(
+        returnValue: _i8.Future<_i2.Either<_i9.Failure, List<_i12.Tv>>>.value(
+          _FakeEither_0<_i9.Failure, List<_i12.Tv>>(
             this,
             Invocation.method(#getOnTheAirTv, []),
           ),
         ),
-      ) as _i7.Future<_i2.Either<_i8.Failure, List<_i12.Tv>>>);
+      ) as _i8.Future<_i2.Either<_i9.Failure, List<_i12.Tv>>>);
 
   @override
-  _i7.Future<_i2.Either<_i8.Failure, List<_i12.Tv>>> getPopularTv() =>
+  _i8.Future<_i2.Either<_i9.Failure, List<_i12.Tv>>> getPopularTv() =>
       (super.noSuchMethod(
         Invocation.method(#getPopularTv, []),
-        returnValue: _i7.Future<_i2.Either<_i8.Failure, List<_i12.Tv>>>.value(
-          _FakeEither_0<_i8.Failure, List<_i12.Tv>>(
+        returnValue: _i8.Future<_i2.Either<_i9.Failure, List<_i12.Tv>>>.value(
+          _FakeEither_0<_i9.Failure, List<_i12.Tv>>(
             this,
             Invocation.method(#getPopularTv, []),
           ),
         ),
-      ) as _i7.Future<_i2.Either<_i8.Failure, List<_i12.Tv>>>);
+      ) as _i8.Future<_i2.Either<_i9.Failure, List<_i12.Tv>>>);
 
   @override
-  _i7.Future<_i2.Either<_i8.Failure, List<_i12.Tv>>> getTopRatedTv() =>
+  _i8.Future<_i2.Either<_i9.Failure, List<_i12.Tv>>> getTopRatedTv() =>
       (super.noSuchMethod(
         Invocation.method(#getTopRatedTv, []),
-        returnValue: _i7.Future<_i2.Either<_i8.Failure, List<_i12.Tv>>>.value(
-          _FakeEither_0<_i8.Failure, List<_i12.Tv>>(
+        returnValue: _i8.Future<_i2.Either<_i9.Failure, List<_i12.Tv>>>.value(
+          _FakeEither_0<_i9.Failure, List<_i12.Tv>>(
             this,
             Invocation.method(#getTopRatedTv, []),
           ),
         ),
-      ) as _i7.Future<_i2.Either<_i8.Failure, List<_i12.Tv>>>);
+      ) as _i8.Future<_i2.Either<_i9.Failure, List<_i12.Tv>>>);
 
   @override
-  _i7.Future<_i2.Either<_i8.Failure, _i13.TvDetail>> getTvDetail(int? id) =>
+  _i8.Future<_i2.Either<_i9.Failure, _i13.TvDetail>> getTvDetail(int? id) =>
       (super.noSuchMethod(
         Invocation.method(#getTvDetail, [id]),
-        returnValue: _i7.Future<_i2.Either<_i8.Failure, _i13.TvDetail>>.value(
-          _FakeEither_0<_i8.Failure, _i13.TvDetail>(
+        returnValue: _i8.Future<_i2.Either<_i9.Failure, _i13.TvDetail>>.value(
+          _FakeEither_0<_i9.Failure, _i13.TvDetail>(
             this,
             Invocation.method(#getTvDetail, [id]),
           ),
         ),
-      ) as _i7.Future<_i2.Either<_i8.Failure, _i13.TvDetail>>);
+      ) as _i8.Future<_i2.Either<_i9.Failure, _i13.TvDetail>>);
 
   @override
-  _i7.Future<_i2.Either<_i8.Failure, List<_i12.Tv>>> getTvRecommendations(
+  _i8.Future<_i2.Either<_i9.Failure, List<_i12.Tv>>> getTvRecommendations(
     int? id,
   ) => (super.noSuchMethod(
     Invocation.method(#getTvRecommendations, [id]),
-    returnValue: _i7.Future<_i2.Either<_i8.Failure, List<_i12.Tv>>>.value(
-      _FakeEither_0<_i8.Failure, List<_i12.Tv>>(
+    returnValue: _i8.Future<_i2.Either<_i9.Failure, List<_i12.Tv>>>.value(
+      _FakeEither_0<_i9.Failure, List<_i12.Tv>>(
         this,
         Invocation.method(#getTvRecommendations, [id]),
       ),
     ),
-  ) as _i7.Future<_i2.Either<_i8.Failure, List<_i12.Tv>>>);
+  ) as _i8.Future<_i2.Either<_i9.Failure, List<_i12.Tv>>>);
 
   @override
-  _i7.Future<_i2.Either<_i8.Failure, List<_i12.Tv>>> searchTv(String? query) =>
+  _i8.Future<_i2.Either<_i9.Failure, List<_i12.Tv>>> searchTv(String? query) =>
       (super.noSuchMethod(
         Invocation.method(#searchTv, [query]),
-        returnValue: _i7.Future<_i2.Either<_i8.Failure, List<_i12.Tv>>>.value(
-          _FakeEither_0<_i8.Failure, List<_i12.Tv>>(
+        returnValue: _i8.Future<_i2.Either<_i9.Failure, List<_i12.Tv>>>.value(
+          _FakeEither_0<_i9.Failure, List<_i12.Tv>>(
             this,
             Invocation.method(#searchTv, [query]),
           ),
         ),
-      ) as _i7.Future<_i2.Either<_i8.Failure, List<_i12.Tv>>>);
+      ) as _i8.Future<_i2.Either<_i9.Failure, List<_i12.Tv>>>);
 
   @override
-  _i7.Future<_i2.Either<_i8.Failure, List<_i14.Episode>>> getTvSeasonEpisodes(
+  _i8.Future<_i2.Either<_i9.Failure, List<_i14.Episode>>> getTvSeasonEpisodes(
     int? id,
     int? seasonNumber,
   ) => (super.noSuchMethod(
     Invocation.method(#getTvSeasonEpisodes, [id, seasonNumber]),
-    returnValue: _i7.Future<_i2.Either<_i8.Failure, List<_i14.Episode>>>.value(
-      _FakeEither_0<_i8.Failure, List<_i14.Episode>>(
+    returnValue: _i8.Future<_i2.Either<_i9.Failure, List<_i14.Episode>>>.value(
+      _FakeEither_0<_i9.Failure, List<_i14.Episode>>(
         this,
         Invocation.method(#getTvSeasonEpisodes, [id, seasonNumber]),
       ),
     ),
-  ) as _i7.Future<_i2.Either<_i8.Failure, List<_i14.Episode>>>);
+  ) as _i8.Future<_i2.Either<_i9.Failure, List<_i14.Episode>>>);
 
   @override
-  _i7.Future<_i2.Either<_i8.Failure, String>> saveWatchList(
+  _i8.Future<_i2.Either<_i9.Failure, String>> saveWatchList(
     _i13.TvDetail? tv,
   ) => (super.noSuchMethod(
     Invocation.method(#saveWatchList, [tv]),
-    returnValue: _i7.Future<_i2.Either<_i8.Failure, String>>.value(
-      _FakeEither_0<_i8.Failure, String>(
+    returnValue: _i8.Future<_i2.Either<_i9.Failure, String>>.value(
+      _FakeEither_0<_i9.Failure, String>(
         this,
         Invocation.method(#saveWatchList, [tv]),
       ),
     ),
-  ) as _i7.Future<_i2.Either<_i8.Failure, String>>);
+  ) as _i8.Future<_i2.Either<_i9.Failure, String>>);
 
   @override
-  _i7.Future<_i2.Either<_i8.Failure, String>> removeWatchlist(
+  _i8.Future<_i2.Either<_i9.Failure, String>> removeWatchlist(
     _i13.TvDetail? tv,
   ) => (super.noSuchMethod(
     Invocation.method(#removeWatchlist, [tv]),
-    returnValue: _i7.Future<_i2.Either<_i8.Failure, String>>.value(
-      _FakeEither_0<_i8.Failure, String>(
+    returnValue: _i8.Future<_i2.Either<_i9.Failure, String>>.value(
+      _FakeEither_0<_i9.Failure, String>(
         this,
         Invocation.method(#removeWatchlist, [tv]),
       ),
     ),
-  ) as _i7.Future<_i2.Either<_i8.Failure, String>>);
+  ) as _i8.Future<_i2.Either<_i9.Failure, String>>);
 
   @override
-  _i7.Future<bool> isAddedToWatchList(int? id) => (super.noSuchMethod(
+  _i8.Future<bool> isAddedToWatchList(int? id) => (super.noSuchMethod(
     Invocation.method(#isAddedToWatchList, [id]),
-    returnValue: _i7.Future<bool>.value(false),
-  ) as _i7.Future<bool>);
+    returnValue: _i8.Future<bool>.value(false),
+  ) as _i8.Future<bool>);
 
   @override
-  _i7.Future<_i2.Either<_i8.Failure, List<_i12.Tv>>> getWatchListTv() =>
+  _i8.Future<_i2.Either<_i9.Failure, List<_i12.Tv>>> getWatchListTv() =>
       (super.noSuchMethod(
         Invocation.method(#getWatchListTv, []),
-        returnValue: _i7.Future<_i2.Either<_i8.Failure, List<_i12.Tv>>>.value(
-          _FakeEither_0<_i8.Failure, List<_i12.Tv>>(
+        returnValue: _i8.Future<_i2.Either<_i9.Failure, List<_i12.Tv>>>.value(
+          _FakeEither_0<_i9.Failure, List<_i12.Tv>>(
             this,
             Invocation.method(#getWatchListTv, []),
           ),
         ),
-      ) as _i7.Future<_i2.Either<_i8.Failure, List<_i12.Tv>>>);
+      ) as _i8.Future<_i2.Either<_i9.Failure, List<_i12.Tv>>>);
 }
 
 /// A class which mocks [MovieRemoteDataSource].
@@ -356,55 +393,55 @@ class MockMovieRemoteDataSource extends _i1.Mock
   }
 
   @override
-  _i7.Future<List<_i16.MovieModel>> getNowPlayingMovies() =>
+  _i8.Future<List<_i16.MovieModel>> getNowPlayingMovies() =>
       (super.noSuchMethod(
         Invocation.method(#getNowPlayingMovies, []),
-        returnValue: _i7.Future<List<_i16.MovieModel>>.value(
+        returnValue: _i8.Future<List<_i16.MovieModel>>.value(
           <_i16.MovieModel>[],
         ),
-      ) as _i7.Future<List<_i16.MovieModel>>);
+      ) as _i8.Future<List<_i16.MovieModel>>);
 
   @override
-  _i7.Future<List<_i16.MovieModel>> getPopularMovies() => (super.noSuchMethod(
+  _i8.Future<List<_i16.MovieModel>> getPopularMovies() => (super.noSuchMethod(
     Invocation.method(#getPopularMovies, []),
-    returnValue: _i7.Future<List<_i16.MovieModel>>.value(<_i16.MovieModel>[]),
-  ) as _i7.Future<List<_i16.MovieModel>>);
+    returnValue: _i8.Future<List<_i16.MovieModel>>.value(<_i16.MovieModel>[]),
+  ) as _i8.Future<List<_i16.MovieModel>>);
 
   @override
-  _i7.Future<List<_i16.MovieModel>> getTopRatedMovies() => (super.noSuchMethod(
+  _i8.Future<List<_i16.MovieModel>> getTopRatedMovies() => (super.noSuchMethod(
     Invocation.method(#getTopRatedMovies, []),
-    returnValue: _i7.Future<List<_i16.MovieModel>>.value(<_i16.MovieModel>[]),
-  ) as _i7.Future<List<_i16.MovieModel>>);
+    returnValue: _i8.Future<List<_i16.MovieModel>>.value(<_i16.MovieModel>[]),
+  ) as _i8.Future<List<_i16.MovieModel>>);
 
   @override
-  _i7.Future<_i3.MovieDetailResponse> getMovieDetail(int? id) =>
+  _i8.Future<_i3.MovieDetailResponse> getMovieDetail(int? id) =>
       (super.noSuchMethod(
         Invocation.method(#getMovieDetail, [id]),
-        returnValue: _i7.Future<_i3.MovieDetailResponse>.value(
+        returnValue: _i8.Future<_i3.MovieDetailResponse>.value(
           _FakeMovieDetailResponse_1(
             this,
             Invocation.method(#getMovieDetail, [id]),
           ),
         ),
-      ) as _i7.Future<_i3.MovieDetailResponse>);
+      ) as _i8.Future<_i3.MovieDetailResponse>);
 
   @override
-  _i7.Future<List<_i16.MovieModel>> getMovieRecommendations(int? id) =>
+  _i8.Future<List<_i16.MovieModel>> getMovieRecommendations(int? id) =>
       (super.noSuchMethod(
         Invocation.method(#getMovieRecommendations, [id]),
-        returnValue: _i7.Future<List<_i16.MovieModel>>.value(
+        returnValue: _i8.Future<List<_i16.MovieModel>>.value(
           <_i16.MovieModel>[],
         ),
-      ) as _i7.Future<List<_i16.MovieModel>>);
+      ) as _i8.Future<List<_i16.MovieModel>>);
 
   @override
-  _i7.Future<List<_i16.MovieModel>> searchMovies(String? query) =>
+  _i8.Future<List<_i16.MovieModel>> searchMovies(String? query) =>
       (super.noSuchMethod(
         Invocation.method(#searchMovies, [query]),
-        returnValue: _i7.Future<List<_i16.MovieModel>>.value(
+        returnValue: _i8.Future<List<_i16.MovieModel>>.value(
           <_i16.MovieModel>[],
         ),
-      ) as _i7.Future<List<_i16.MovieModel>>);
+      ) as _i8.Future<List<_i16.MovieModel>>);
 }
 
 /// A class which mocks [MovieLocalDataSource].
@@ -417,40 +454,40 @@ class MockMovieLocalDataSource extends _i1.Mock
   }
 
   @override
-  _i7.Future<String> insertWatchlist(_i18.MovieTable? movie) =>
+  _i8.Future<String> insertWatchlist(_i18.MovieTable? movie) =>
       (super.noSuchMethod(
         Invocation.method(#insertWatchlist, [movie]),
-        returnValue: _i7.Future<String>.value(
+        returnValue: _i8.Future<String>.value(
           _i19.dummyValue<String>(
             this,
             Invocation.method(#insertWatchlist, [movie]),
           ),
         ),
-      ) as _i7.Future<String>);
+      ) as _i8.Future<String>);
 
   @override
-  _i7.Future<String> removeWatchlist(_i18.MovieTable? movie) =>
+  _i8.Future<String> removeWatchlist(_i18.MovieTable? movie) =>
       (super.noSuchMethod(
         Invocation.method(#removeWatchlist, [movie]),
-        returnValue: _i7.Future<String>.value(
+        returnValue: _i8.Future<String>.value(
           _i19.dummyValue<String>(
             this,
             Invocation.method(#removeWatchlist, [movie]),
           ),
         ),
-      ) as _i7.Future<String>);
+      ) as _i8.Future<String>);
 
   @override
-  _i7.Future<_i18.MovieTable?> getMovieById(int? id) => (super.noSuchMethod(
+  _i8.Future<_i18.MovieTable?> getMovieById(int? id) => (super.noSuchMethod(
     Invocation.method(#getMovieById, [id]),
-    returnValue: _i7.Future<_i18.MovieTable?>.value(),
-  ) as _i7.Future<_i18.MovieTable?>);
+    returnValue: _i8.Future<_i18.MovieTable?>.value(),
+  ) as _i8.Future<_i18.MovieTable?>);
 
   @override
-  _i7.Future<List<_i18.MovieTable>> getWatchlistMovies() => (super.noSuchMethod(
+  _i8.Future<List<_i18.MovieTable>> getWatchlistMovies() => (super.noSuchMethod(
     Invocation.method(#getWatchlistMovies, []),
-    returnValue: _i7.Future<List<_i18.MovieTable>>.value(<_i18.MovieTable>[]),
-  ) as _i7.Future<List<_i18.MovieTable>>);
+    returnValue: _i8.Future<List<_i18.MovieTable>>.value(<_i18.MovieTable>[]),
+  ) as _i8.Future<List<_i18.MovieTable>>);
 }
 
 /// A class which mocks [TvRemoteDataSource].
@@ -463,54 +500,54 @@ class MockTvRemoteDataSource extends _i1.Mock
   }
 
   @override
-  _i7.Future<List<_i21.TvModel>> getOnTheAirTv() => (super.noSuchMethod(
+  _i8.Future<List<_i21.TvModel>> getOnTheAirTv() => (super.noSuchMethod(
     Invocation.method(#getOnTheAirTv, []),
-    returnValue: _i7.Future<List<_i21.TvModel>>.value(<_i21.TvModel>[]),
-  ) as _i7.Future<List<_i21.TvModel>>);
+    returnValue: _i8.Future<List<_i21.TvModel>>.value(<_i21.TvModel>[]),
+  ) as _i8.Future<List<_i21.TvModel>>);
 
   @override
-  _i7.Future<List<_i21.TvModel>> getPopularTv() => (super.noSuchMethod(
+  _i8.Future<List<_i21.TvModel>> getPopularTv() => (super.noSuchMethod(
     Invocation.method(#getPopularTv, []),
-    returnValue: _i7.Future<List<_i21.TvModel>>.value(<_i21.TvModel>[]),
-  ) as _i7.Future<List<_i21.TvModel>>);
+    returnValue: _i8.Future<List<_i21.TvModel>>.value(<_i21.TvModel>[]),
+  ) as _i8.Future<List<_i21.TvModel>>);
 
   @override
-  _i7.Future<List<_i21.TvModel>> getTopRatedTv() => (super.noSuchMethod(
+  _i8.Future<List<_i21.TvModel>> getTopRatedTv() => (super.noSuchMethod(
     Invocation.method(#getTopRatedTv, []),
-    returnValue: _i7.Future<List<_i21.TvModel>>.value(<_i21.TvModel>[]),
-  ) as _i7.Future<List<_i21.TvModel>>);
+    returnValue: _i8.Future<List<_i21.TvModel>>.value(<_i21.TvModel>[]),
+  ) as _i8.Future<List<_i21.TvModel>>);
 
   @override
-  _i7.Future<_i4.TvDetailResponse> getTvDetail(int? id) => (super.noSuchMethod(
+  _i8.Future<_i4.TvDetailResponse> getTvDetail(int? id) => (super.noSuchMethod(
     Invocation.method(#getTvDetail, [id]),
-    returnValue: _i7.Future<_i4.TvDetailResponse>.value(
+    returnValue: _i8.Future<_i4.TvDetailResponse>.value(
       _FakeTvDetailResponse_2(this, Invocation.method(#getTvDetail, [id])),
     ),
-  ) as _i7.Future<_i4.TvDetailResponse>);
+  ) as _i8.Future<_i4.TvDetailResponse>);
 
   @override
-  _i7.Future<List<_i21.TvModel>> getTvRecommendations(int? id) =>
+  _i8.Future<List<_i21.TvModel>> getTvRecommendations(int? id) =>
       (super.noSuchMethod(
         Invocation.method(#getTvRecommendations, [id]),
-        returnValue: _i7.Future<List<_i21.TvModel>>.value(<_i21.TvModel>[]),
-      ) as _i7.Future<List<_i21.TvModel>>);
+        returnValue: _i8.Future<List<_i21.TvModel>>.value(<_i21.TvModel>[]),
+      ) as _i8.Future<List<_i21.TvModel>>);
 
   @override
-  _i7.Future<List<_i21.TvModel>> searchTv(String? query) => (super.noSuchMethod(
+  _i8.Future<List<_i21.TvModel>> searchTv(String? query) => (super.noSuchMethod(
     Invocation.method(#searchTv, [query]),
-    returnValue: _i7.Future<List<_i21.TvModel>>.value(<_i21.TvModel>[]),
-  ) as _i7.Future<List<_i21.TvModel>>);
+    returnValue: _i8.Future<List<_i21.TvModel>>.value(<_i21.TvModel>[]),
+  ) as _i8.Future<List<_i21.TvModel>>);
 
   @override
-  _i7.Future<List<_i22.EpisodeModel>> getTvSeasonEpisodes(
+  _i8.Future<List<_i22.EpisodeModel>> getTvSeasonEpisodes(
     int? id,
     int? seasonNumber,
   ) => (super.noSuchMethod(
     Invocation.method(#getTvSeasonEpisodes, [id, seasonNumber]),
-    returnValue: _i7.Future<List<_i22.EpisodeModel>>.value(
+    returnValue: _i8.Future<List<_i22.EpisodeModel>>.value(
       <_i22.EpisodeModel>[],
     ),
-  ) as _i7.Future<List<_i22.EpisodeModel>>);
+  ) as _i8.Future<List<_i22.EpisodeModel>>);
 }
 
 /// A class which mocks [TvLocalDataSource].
@@ -522,32 +559,32 @@ class MockTvLocalDataSource extends _i1.Mock implements _i23.TvLocalDataSource {
   }
 
   @override
-  _i7.Future<String> insertWatchlist(_i24.TvTable? tv) => (super.noSuchMethod(
+  _i8.Future<String> insertWatchlist(_i24.TvTable? tv) => (super.noSuchMethod(
     Invocation.method(#insertWatchlist, [tv]),
-    returnValue: _i7.Future<String>.value(
+    returnValue: _i8.Future<String>.value(
       _i19.dummyValue<String>(this, Invocation.method(#insertWatchlist, [tv])),
     ),
-  ) as _i7.Future<String>);
+  ) as _i8.Future<String>);
 
   @override
-  _i7.Future<String> removeWatchlist(_i24.TvTable? tv) => (super.noSuchMethod(
+  _i8.Future<String> removeWatchlist(_i24.TvTable? tv) => (super.noSuchMethod(
     Invocation.method(#removeWatchlist, [tv]),
-    returnValue: _i7.Future<String>.value(
+    returnValue: _i8.Future<String>.value(
       _i19.dummyValue<String>(this, Invocation.method(#removeWatchlist, [tv])),
     ),
-  ) as _i7.Future<String>);
+  ) as _i8.Future<String>);
 
   @override
-  _i7.Future<_i24.TvTable?> getTvById(int? id) => (super.noSuchMethod(
+  _i8.Future<_i24.TvTable?> getTvById(int? id) => (super.noSuchMethod(
     Invocation.method(#getTvById, [id]),
-    returnValue: _i7.Future<_i24.TvTable?>.value(),
-  ) as _i7.Future<_i24.TvTable?>);
+    returnValue: _i8.Future<_i24.TvTable?>.value(),
+  ) as _i8.Future<_i24.TvTable?>);
 
   @override
-  _i7.Future<List<_i24.TvTable>> getWatchlistTv() => (super.noSuchMethod(
+  _i8.Future<List<_i24.TvTable>> getWatchlistTv() => (super.noSuchMethod(
     Invocation.method(#getWatchlistTv, []),
-    returnValue: _i7.Future<List<_i24.TvTable>>.value(<_i24.TvTable>[]),
-  ) as _i7.Future<List<_i24.TvTable>>);
+    returnValue: _i8.Future<List<_i24.TvTable>>.value(<_i24.TvTable>[]),
+  ) as _i8.Future<List<_i24.TvTable>>);
 }
 
 /// A class which mocks [DatabaseHelper].
@@ -559,115 +596,682 @@ class MockDatabaseHelper extends _i1.Mock implements _i25.DatabaseHelper {
   }
 
   @override
-  _i7.Future<_i26.Database?> get database => (super.noSuchMethod(
+  _i8.Future<_i26.Database?> get database => (super.noSuchMethod(
     Invocation.getter(#database),
-    returnValue: _i7.Future<_i26.Database?>.value(),
-  ) as _i7.Future<_i26.Database?>);
+    returnValue: _i8.Future<_i26.Database?>.value(),
+  ) as _i8.Future<_i26.Database?>);
 
   @override
-  _i7.Future<int> insertWatchlist(_i18.MovieTable? movie) =>
+  _i8.Future<int> insertWatchlist(_i18.MovieTable? movie) =>
       (super.noSuchMethod(
         Invocation.method(#insertWatchlist, [movie]),
-        returnValue: _i7.Future<int>.value(0),
-      ) as _i7.Future<int>);
+        returnValue: _i8.Future<int>.value(0),
+      ) as _i8.Future<int>);
 
   @override
-  _i7.Future<int> removeWatchlist(_i18.MovieTable? movie) =>
+  _i8.Future<int> removeWatchlist(_i18.MovieTable? movie) =>
       (super.noSuchMethod(
         Invocation.method(#removeWatchlist, [movie]),
-        returnValue: _i7.Future<int>.value(0),
-      ) as _i7.Future<int>);
+        returnValue: _i8.Future<int>.value(0),
+      ) as _i8.Future<int>);
 
   @override
-  _i7.Future<int> removeWatchlistTv(_i24.TvTable? tv) => (super.noSuchMethod(
+  _i8.Future<int> removeWatchlistTv(_i24.TvTable? tv) => (super.noSuchMethod(
     Invocation.method(#removeWatchlistTv, [tv]),
-    returnValue: _i7.Future<int>.value(0),
-  ) as _i7.Future<int>);
+    returnValue: _i8.Future<int>.value(0),
+  ) as _i8.Future<int>);
 
   @override
-  _i7.Future<Map<String, dynamic>?> getMovieById(int? id) =>
+  _i8.Future<Map<String, dynamic>?> getMovieById(int? id) =>
       (super.noSuchMethod(
         Invocation.method(#getMovieById, [id]),
-        returnValue: _i7.Future<Map<String, dynamic>?>.value(),
-      ) as _i7.Future<Map<String, dynamic>?>);
+        returnValue: _i8.Future<Map<String, dynamic>?>.value(),
+      ) as _i8.Future<Map<String, dynamic>?>);
 
   @override
-  _i7.Future<List<Map<String, dynamic>>> getWatchlistMovies() =>
+  _i8.Future<List<Map<String, dynamic>>> getWatchlistMovies() =>
       (super.noSuchMethod(
         Invocation.method(#getWatchlistMovies, []),
-        returnValue: _i7.Future<List<Map<String, dynamic>>>.value(
+        returnValue: _i8.Future<List<Map<String, dynamic>>>.value(
           <Map<String, dynamic>>[],
         ),
-      ) as _i7.Future<List<Map<String, dynamic>>>);
+      ) as _i8.Future<List<Map<String, dynamic>>>);
 
   @override
-  _i7.Future<int> insertWatchlistTv(_i24.TvTable? tv) => (super.noSuchMethod(
+  _i8.Future<int> insertWatchlistTv(_i24.TvTable? tv) => (super.noSuchMethod(
     Invocation.method(#insertWatchlistTv, [tv]),
-    returnValue: _i7.Future<int>.value(0),
-  ) as _i7.Future<int>);
+    returnValue: _i8.Future<int>.value(0),
+  ) as _i8.Future<int>);
 
   @override
-  _i7.Future<Map<String, dynamic>?> getTvById(int? id) => (super.noSuchMethod(
+  _i8.Future<Map<String, dynamic>?> getTvById(int? id) => (super.noSuchMethod(
     Invocation.method(#getTvById, [id]),
-    returnValue: _i7.Future<Map<String, dynamic>?>.value(),
-  ) as _i7.Future<Map<String, dynamic>?>);
+    returnValue: _i8.Future<Map<String, dynamic>?>.value(),
+  ) as _i8.Future<Map<String, dynamic>?>);
 
   @override
-  _i7.Future<List<Map<String, dynamic>>> getWatchlistTv() =>
+  _i8.Future<List<Map<String, dynamic>>> getWatchlistTv() =>
       (super.noSuchMethod(
         Invocation.method(#getWatchlistTv, []),
-        returnValue: _i7.Future<List<Map<String, dynamic>>>.value(
+        returnValue: _i8.Future<List<Map<String, dynamic>>>.value(
           <Map<String, dynamic>>[],
         ),
-      ) as _i7.Future<List<Map<String, dynamic>>>);
+      ) as _i8.Future<List<Map<String, dynamic>>>);
+}
+
+/// A class which mocks [GetMovieDetail].
+///
+/// See the documentation for Mockito's code generation for more information.
+class MockGetMovieDetail extends _i1.Mock implements _i27.GetMovieDetail {
+  MockGetMovieDetail() {
+    _i1.throwOnMissingStub(this);
+  }
+
+  @override
+  _i5.MovieRepository get repository => (super.noSuchMethod(
+    Invocation.getter(#repository),
+    returnValue: _FakeMovieRepository_3(this, Invocation.getter(#repository)),
+  ) as _i5.MovieRepository);
+
+  @override
+  _i8.Future<_i2.Either<_i9.Failure, _i11.MovieDetail>> execute(int? id) =>
+      (super.noSuchMethod(
+        Invocation.method(#execute, [id]),
+        returnValue:
+            _i8.Future<_i2.Either<_i9.Failure, _i11.MovieDetail>>.value(
+              _FakeEither_0<_i9.Failure, _i11.MovieDetail>(
+                this,
+                Invocation.method(#execute, [id]),
+              ),
+            ),
+      ) as _i8.Future<_i2.Either<_i9.Failure, _i11.MovieDetail>>);
+}
+
+/// A class which mocks [GetMovieRecommendations].
+///
+/// See the documentation for Mockito's code generation for more information.
+class MockGetMovieRecommendations extends _i1.Mock
+    implements _i28.GetMovieRecommendations {
+  MockGetMovieRecommendations() {
+    _i1.throwOnMissingStub(this);
+  }
+
+  @override
+  _i5.MovieRepository get repository => (super.noSuchMethod(
+    Invocation.getter(#repository),
+    returnValue: _FakeMovieRepository_3(this, Invocation.getter(#repository)),
+  ) as _i5.MovieRepository);
+
+  @override
+  _i8.Future<_i2.Either<_i9.Failure, List<_i10.Movie>>> execute(int? id) =>
+      (super.noSuchMethod(
+        Invocation.method(#execute, [id]),
+        returnValue:
+            _i8.Future<_i2.Either<_i9.Failure, List<_i10.Movie>>>.value(
+              _FakeEither_0<_i9.Failure, List<_i10.Movie>>(
+                this,
+                Invocation.method(#execute, [id]),
+              ),
+            ),
+      ) as _i8.Future<_i2.Either<_i9.Failure, List<_i10.Movie>>>);
+}
+
+/// A class which mocks [GetNowPlayingMovies].
+///
+/// See the documentation for Mockito's code generation for more information.
+class MockGetNowPlayingMovies extends _i1.Mock
+    implements _i29.GetNowPlayingMovies {
+  MockGetNowPlayingMovies() {
+    _i1.throwOnMissingStub(this);
+  }
+
+  @override
+  _i5.MovieRepository get repository => (super.noSuchMethod(
+    Invocation.getter(#repository),
+    returnValue: _FakeMovieRepository_3(this, Invocation.getter(#repository)),
+  ) as _i5.MovieRepository);
+
+  @override
+  _i8.Future<_i2.Either<_i9.Failure, List<_i10.Movie>>> execute() =>
+      (super.noSuchMethod(
+        Invocation.method(#execute, []),
+        returnValue:
+            _i8.Future<_i2.Either<_i9.Failure, List<_i10.Movie>>>.value(
+              _FakeEither_0<_i9.Failure, List<_i10.Movie>>(
+                this,
+                Invocation.method(#execute, []),
+              ),
+            ),
+      ) as _i8.Future<_i2.Either<_i9.Failure, List<_i10.Movie>>>);
+}
+
+/// A class which mocks [GetPopularMovies].
+///
+/// See the documentation for Mockito's code generation for more information.
+class MockGetPopularMovies extends _i1.Mock implements _i30.GetPopularMovies {
+  MockGetPopularMovies() {
+    _i1.throwOnMissingStub(this);
+  }
+
+  @override
+  _i5.MovieRepository get repository => (super.noSuchMethod(
+    Invocation.getter(#repository),
+    returnValue: _FakeMovieRepository_3(this, Invocation.getter(#repository)),
+  ) as _i5.MovieRepository);
+
+  @override
+  _i8.Future<_i2.Either<_i9.Failure, List<_i10.Movie>>> execute() =>
+      (super.noSuchMethod(
+        Invocation.method(#execute, []),
+        returnValue:
+            _i8.Future<_i2.Either<_i9.Failure, List<_i10.Movie>>>.value(
+              _FakeEither_0<_i9.Failure, List<_i10.Movie>>(
+                this,
+                Invocation.method(#execute, []),
+              ),
+            ),
+      ) as _i8.Future<_i2.Either<_i9.Failure, List<_i10.Movie>>>);
+}
+
+/// A class which mocks [GetTopRatedMovies].
+///
+/// See the documentation for Mockito's code generation for more information.
+class MockGetTopRatedMovies extends _i1.Mock implements _i31.GetTopRatedMovies {
+  MockGetTopRatedMovies() {
+    _i1.throwOnMissingStub(this);
+  }
+
+  @override
+  _i5.MovieRepository get repository => (super.noSuchMethod(
+    Invocation.getter(#repository),
+    returnValue: _FakeMovieRepository_3(this, Invocation.getter(#repository)),
+  ) as _i5.MovieRepository);
+
+  @override
+  _i8.Future<_i2.Either<_i9.Failure, List<_i10.Movie>>> execute() =>
+      (super.noSuchMethod(
+        Invocation.method(#execute, []),
+        returnValue:
+            _i8.Future<_i2.Either<_i9.Failure, List<_i10.Movie>>>.value(
+              _FakeEither_0<_i9.Failure, List<_i10.Movie>>(
+                this,
+                Invocation.method(#execute, []),
+              ),
+            ),
+      ) as _i8.Future<_i2.Either<_i9.Failure, List<_i10.Movie>>>);
+}
+
+/// A class which mocks [GetWatchlistMovies].
+///
+/// See the documentation for Mockito's code generation for more information.
+class MockGetWatchlistMovies extends _i1.Mock
+    implements _i32.GetWatchlistMovies {
+  MockGetWatchlistMovies() {
+    _i1.throwOnMissingStub(this);
+  }
+
+  @override
+  _i8.Future<_i2.Either<_i9.Failure, List<_i10.Movie>>> execute() =>
+      (super.noSuchMethod(
+        Invocation.method(#execute, []),
+        returnValue:
+            _i8.Future<_i2.Either<_i9.Failure, List<_i10.Movie>>>.value(
+              _FakeEither_0<_i9.Failure, List<_i10.Movie>>(
+                this,
+                Invocation.method(#execute, []),
+              ),
+            ),
+      ) as _i8.Future<_i2.Either<_i9.Failure, List<_i10.Movie>>>);
+}
+
+/// A class which mocks [GetWatchListStatus].
+///
+/// See the documentation for Mockito's code generation for more information.
+class MockGetWatchListStatus extends _i1.Mock
+    implements _i33.GetWatchListStatus {
+  MockGetWatchListStatus() {
+    _i1.throwOnMissingStub(this);
+  }
+
+  @override
+  _i5.MovieRepository get repository => (super.noSuchMethod(
+    Invocation.getter(#repository),
+    returnValue: _FakeMovieRepository_3(this, Invocation.getter(#repository)),
+  ) as _i5.MovieRepository);
+
+  @override
+  _i8.Future<bool> execute(int? id) => (super.noSuchMethod(
+    Invocation.method(#execute, [id]),
+    returnValue: _i8.Future<bool>.value(false),
+  ) as _i8.Future<bool>);
+}
+
+/// A class which mocks [RemoveWatchlist].
+///
+/// See the documentation for Mockito's code generation for more information.
+class MockRemoveWatchlist extends _i1.Mock implements _i34.RemoveWatchlist {
+  MockRemoveWatchlist() {
+    _i1.throwOnMissingStub(this);
+  }
+
+  @override
+  _i5.MovieRepository get repository => (super.noSuchMethod(
+    Invocation.getter(#repository),
+    returnValue: _FakeMovieRepository_3(this, Invocation.getter(#repository)),
+  ) as _i5.MovieRepository);
+
+  @override
+  _i8.Future<_i2.Either<_i9.Failure, String>> execute(
+    _i11.MovieDetail? movie,
+  ) => (super.noSuchMethod(
+    Invocation.method(#execute, [movie]),
+    returnValue: _i8.Future<_i2.Either<_i9.Failure, String>>.value(
+      _FakeEither_0<_i9.Failure, String>(
+        this,
+        Invocation.method(#execute, [movie]),
+      ),
+    ),
+  ) as _i8.Future<_i2.Either<_i9.Failure, String>>);
+}
+
+/// A class which mocks [SaveWatchlist].
+///
+/// See the documentation for Mockito's code generation for more information.
+class MockSaveWatchlist extends _i1.Mock implements _i35.SaveWatchlist {
+  MockSaveWatchlist() {
+    _i1.throwOnMissingStub(this);
+  }
+
+  @override
+  _i5.MovieRepository get repository => (super.noSuchMethod(
+    Invocation.getter(#repository),
+    returnValue: _FakeMovieRepository_3(this, Invocation.getter(#repository)),
+  ) as _i5.MovieRepository);
+
+  @override
+  _i8.Future<_i2.Either<_i9.Failure, String>> execute(
+    _i11.MovieDetail? movie,
+  ) => (super.noSuchMethod(
+    Invocation.method(#execute, [movie]),
+    returnValue: _i8.Future<_i2.Either<_i9.Failure, String>>.value(
+      _FakeEither_0<_i9.Failure, String>(
+        this,
+        Invocation.method(#execute, [movie]),
+      ),
+    ),
+  ) as _i8.Future<_i2.Either<_i9.Failure, String>>);
+}
+
+/// A class which mocks [SearchMovies].
+///
+/// See the documentation for Mockito's code generation for more information.
+class MockSearchMovies extends _i1.Mock implements _i36.SearchMovies {
+  MockSearchMovies() {
+    _i1.throwOnMissingStub(this);
+  }
+
+  @override
+  _i5.MovieRepository get repository => (super.noSuchMethod(
+    Invocation.getter(#repository),
+    returnValue: _FakeMovieRepository_3(this, Invocation.getter(#repository)),
+  ) as _i5.MovieRepository);
+
+  @override
+  _i8.Future<_i2.Either<_i9.Failure, List<_i10.Movie>>> execute(
+    String? query,
+  ) => (super.noSuchMethod(
+    Invocation.method(#execute, [query]),
+    returnValue: _i8.Future<_i2.Either<_i9.Failure, List<_i10.Movie>>>.value(
+      _FakeEither_0<_i9.Failure, List<_i10.Movie>>(
+        this,
+        Invocation.method(#execute, [query]),
+      ),
+    ),
+  ) as _i8.Future<_i2.Either<_i9.Failure, List<_i10.Movie>>>);
+}
+
+/// A class which mocks [GetOnTheAirTv].
+///
+/// See the documentation for Mockito's code generation for more information.
+class MockGetOnTheAirTv extends _i1.Mock implements _i37.GetOnTheAirTv {
+  MockGetOnTheAirTv() {
+    _i1.throwOnMissingStub(this);
+  }
+
+  @override
+  _i6.TvRepository get repository => (super.noSuchMethod(
+    Invocation.getter(#repository),
+    returnValue: _FakeTvRepository_4(this, Invocation.getter(#repository)),
+  ) as _i6.TvRepository);
+
+  @override
+  _i8.Future<_i2.Either<_i9.Failure, List<_i12.Tv>>> execute() =>
+      (super.noSuchMethod(
+        Invocation.method(#execute, []),
+        returnValue: _i8.Future<_i2.Either<_i9.Failure, List<_i12.Tv>>>.value(
+          _FakeEither_0<_i9.Failure, List<_i12.Tv>>(
+            this,
+            Invocation.method(#execute, []),
+          ),
+        ),
+      ) as _i8.Future<_i2.Either<_i9.Failure, List<_i12.Tv>>>);
+}
+
+/// A class which mocks [GetPopularTv].
+///
+/// See the documentation for Mockito's code generation for more information.
+class MockGetPopularTv extends _i1.Mock implements _i38.GetPopularTv {
+  MockGetPopularTv() {
+    _i1.throwOnMissingStub(this);
+  }
+
+  @override
+  _i6.TvRepository get repository => (super.noSuchMethod(
+    Invocation.getter(#repository),
+    returnValue: _FakeTvRepository_4(this, Invocation.getter(#repository)),
+  ) as _i6.TvRepository);
+
+  @override
+  _i8.Future<_i2.Either<_i9.Failure, List<_i12.Tv>>> execute() =>
+      (super.noSuchMethod(
+        Invocation.method(#execute, []),
+        returnValue: _i8.Future<_i2.Either<_i9.Failure, List<_i12.Tv>>>.value(
+          _FakeEither_0<_i9.Failure, List<_i12.Tv>>(
+            this,
+            Invocation.method(#execute, []),
+          ),
+        ),
+      ) as _i8.Future<_i2.Either<_i9.Failure, List<_i12.Tv>>>);
+}
+
+/// A class which mocks [GetTopRatedTv].
+///
+/// See the documentation for Mockito's code generation for more information.
+class MockGetTopRatedTv extends _i1.Mock implements _i39.GetTopRatedTv {
+  MockGetTopRatedTv() {
+    _i1.throwOnMissingStub(this);
+  }
+
+  @override
+  _i6.TvRepository get repository => (super.noSuchMethod(
+    Invocation.getter(#repository),
+    returnValue: _FakeTvRepository_4(this, Invocation.getter(#repository)),
+  ) as _i6.TvRepository);
+
+  @override
+  _i8.Future<_i2.Either<_i9.Failure, List<_i12.Tv>>> execute() =>
+      (super.noSuchMethod(
+        Invocation.method(#execute, []),
+        returnValue: _i8.Future<_i2.Either<_i9.Failure, List<_i12.Tv>>>.value(
+          _FakeEither_0<_i9.Failure, List<_i12.Tv>>(
+            this,
+            Invocation.method(#execute, []),
+          ),
+        ),
+      ) as _i8.Future<_i2.Either<_i9.Failure, List<_i12.Tv>>>);
+}
+
+/// A class which mocks [GetTvDetail].
+///
+/// See the documentation for Mockito's code generation for more information.
+class MockGetTvDetail extends _i1.Mock implements _i40.GetTvDetail {
+  MockGetTvDetail() {
+    _i1.throwOnMissingStub(this);
+  }
+
+  @override
+  _i6.TvRepository get repository => (super.noSuchMethod(
+    Invocation.getter(#repository),
+    returnValue: _FakeTvRepository_4(this, Invocation.getter(#repository)),
+  ) as _i6.TvRepository);
+
+  @override
+  _i8.Future<_i2.Either<_i9.Failure, _i13.TvDetail>> execute(int? id) =>
+      (super.noSuchMethod(
+        Invocation.method(#execute, [id]),
+        returnValue: _i8.Future<_i2.Either<_i9.Failure, _i13.TvDetail>>.value(
+          _FakeEither_0<_i9.Failure, _i13.TvDetail>(
+            this,
+            Invocation.method(#execute, [id]),
+          ),
+        ),
+      ) as _i8.Future<_i2.Either<_i9.Failure, _i13.TvDetail>>);
+}
+
+/// A class which mocks [GetTvRecommendations].
+///
+/// See the documentation for Mockito's code generation for more information.
+class MockGetTvRecommendations extends _i1.Mock
+    implements _i41.GetTvRecommendations {
+  MockGetTvRecommendations() {
+    _i1.throwOnMissingStub(this);
+  }
+
+  @override
+  _i6.TvRepository get repository => (super.noSuchMethod(
+    Invocation.getter(#repository),
+    returnValue: _FakeTvRepository_4(this, Invocation.getter(#repository)),
+  ) as _i6.TvRepository);
+
+  @override
+  _i8.Future<_i2.Either<_i9.Failure, List<_i12.Tv>>> execute(int? id) =>
+      (super.noSuchMethod(
+        Invocation.method(#execute, [id]),
+        returnValue: _i8.Future<_i2.Either<_i9.Failure, List<_i12.Tv>>>.value(
+          _FakeEither_0<_i9.Failure, List<_i12.Tv>>(
+            this,
+            Invocation.method(#execute, [id]),
+          ),
+        ),
+      ) as _i8.Future<_i2.Either<_i9.Failure, List<_i12.Tv>>>);
+}
+
+/// A class which mocks [GetTvSeasonEpisodes].
+///
+/// See the documentation for Mockito's code generation for more information.
+class MockGetTvSeasonEpisodes extends _i1.Mock
+    implements _i42.GetTvSeasonEpisodes {
+  MockGetTvSeasonEpisodes() {
+    _i1.throwOnMissingStub(this);
+  }
+
+  @override
+  _i6.TvRepository get repository => (super.noSuchMethod(
+    Invocation.getter(#repository),
+    returnValue: _FakeTvRepository_4(this, Invocation.getter(#repository)),
+  ) as _i6.TvRepository);
+
+  @override
+  _i8.Future<_i2.Either<_i9.Failure, List<_i14.Episode>>> execute(
+    int? id,
+    int? seasonNumber,
+  ) => (super.noSuchMethod(
+    Invocation.method(#execute, [id, seasonNumber]),
+    returnValue: _i8.Future<_i2.Either<_i9.Failure, List<_i14.Episode>>>.value(
+      _FakeEither_0<_i9.Failure, List<_i14.Episode>>(
+        this,
+        Invocation.method(#execute, [id, seasonNumber]),
+      ),
+    ),
+  ) as _i8.Future<_i2.Either<_i9.Failure, List<_i14.Episode>>>);
+}
+
+/// A class which mocks [GetWatchlistStatusTv].
+///
+/// See the documentation for Mockito's code generation for more information.
+class MockGetWatchlistStatusTv extends _i1.Mock
+    implements _i43.GetWatchlistStatusTv {
+  MockGetWatchlistStatusTv() {
+    _i1.throwOnMissingStub(this);
+  }
+
+  @override
+  _i6.TvRepository get repository => (super.noSuchMethod(
+    Invocation.getter(#repository),
+    returnValue: _FakeTvRepository_4(this, Invocation.getter(#repository)),
+  ) as _i6.TvRepository);
+
+  @override
+  _i8.Future<bool> execute(int? id) => (super.noSuchMethod(
+    Invocation.method(#execute, [id]),
+    returnValue: _i8.Future<bool>.value(false),
+  ) as _i8.Future<bool>);
+}
+
+/// A class which mocks [GetWatchlistTv].
+///
+/// See the documentation for Mockito's code generation for more information.
+class MockGetWatchlistTv extends _i1.Mock implements _i44.GetWatchlistTv {
+  MockGetWatchlistTv() {
+    _i1.throwOnMissingStub(this);
+  }
+
+  @override
+  _i6.TvRepository get repository => (super.noSuchMethod(
+    Invocation.getter(#repository),
+    returnValue: _FakeTvRepository_4(this, Invocation.getter(#repository)),
+  ) as _i6.TvRepository);
+
+  @override
+  _i8.Future<_i2.Either<_i9.Failure, List<_i12.Tv>>> execute() =>
+      (super.noSuchMethod(
+        Invocation.method(#execute, []),
+        returnValue: _i8.Future<_i2.Either<_i9.Failure, List<_i12.Tv>>>.value(
+          _FakeEither_0<_i9.Failure, List<_i12.Tv>>(
+            this,
+            Invocation.method(#execute, []),
+          ),
+        ),
+      ) as _i8.Future<_i2.Either<_i9.Failure, List<_i12.Tv>>>);
+}
+
+/// A class which mocks [RemoveWatchlistTv].
+///
+/// See the documentation for Mockito's code generation for more information.
+class MockRemoveWatchlistTv extends _i1.Mock implements _i45.RemoveWatchlistTv {
+  MockRemoveWatchlistTv() {
+    _i1.throwOnMissingStub(this);
+  }
+
+  @override
+  _i6.TvRepository get repository => (super.noSuchMethod(
+    Invocation.getter(#repository),
+    returnValue: _FakeTvRepository_4(this, Invocation.getter(#repository)),
+  ) as _i6.TvRepository);
+
+  @override
+  _i8.Future<_i2.Either<_i9.Failure, String>> execute(_i13.TvDetail? tv) =>
+      (super.noSuchMethod(
+        Invocation.method(#execute, [tv]),
+        returnValue: _i8.Future<_i2.Either<_i9.Failure, String>>.value(
+          _FakeEither_0<_i9.Failure, String>(
+            this,
+            Invocation.method(#execute, [tv]),
+          ),
+        ),
+      ) as _i8.Future<_i2.Either<_i9.Failure, String>>);
+}
+
+/// A class which mocks [SaveWatchlistTv].
+///
+/// See the documentation for Mockito's code generation for more information.
+class MockSaveWatchlistTv extends _i1.Mock implements _i46.SaveWatchlistTv {
+  MockSaveWatchlistTv() {
+    _i1.throwOnMissingStub(this);
+  }
+
+  @override
+  _i6.TvRepository get repository => (super.noSuchMethod(
+    Invocation.getter(#repository),
+    returnValue: _FakeTvRepository_4(this, Invocation.getter(#repository)),
+  ) as _i6.TvRepository);
+
+  @override
+  _i8.Future<_i2.Either<_i9.Failure, String>> execute(_i13.TvDetail? tv) =>
+      (super.noSuchMethod(
+        Invocation.method(#execute, [tv]),
+        returnValue: _i8.Future<_i2.Either<_i9.Failure, String>>.value(
+          _FakeEither_0<_i9.Failure, String>(
+            this,
+            Invocation.method(#execute, [tv]),
+          ),
+        ),
+      ) as _i8.Future<_i2.Either<_i9.Failure, String>>);
+}
+
+/// A class which mocks [SearchTv].
+///
+/// See the documentation for Mockito's code generation for more information.
+class MockSearchTv extends _i1.Mock implements _i47.SearchTv {
+  MockSearchTv() {
+    _i1.throwOnMissingStub(this);
+  }
+
+  @override
+  _i6.TvRepository get repository => (super.noSuchMethod(
+    Invocation.getter(#repository),
+    returnValue: _FakeTvRepository_4(this, Invocation.getter(#repository)),
+  ) as _i6.TvRepository);
+
+  @override
+  _i8.Future<_i2.Either<_i9.Failure, List<_i12.Tv>>> execute(String? query) =>
+      (super.noSuchMethod(
+        Invocation.method(#execute, [query]),
+        returnValue: _i8.Future<_i2.Either<_i9.Failure, List<_i12.Tv>>>.value(
+          _FakeEither_0<_i9.Failure, List<_i12.Tv>>(
+            this,
+            Invocation.method(#execute, [query]),
+          ),
+        ),
+      ) as _i8.Future<_i2.Either<_i9.Failure, List<_i12.Tv>>>);
 }
 
 /// A class which mocks [Client].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockHttpClient extends _i1.Mock implements _i5.Client {
+class MockHttpClient extends _i1.Mock implements _i7.Client {
   MockHttpClient() {
     _i1.throwOnMissingStub(this);
   }
 
   @override
-  _i7.Future<_i5.Response> head(Uri? url, {Map<String, String>? headers}) =>
+  _i8.Future<_i7.Response> head(Uri? url, {Map<String, String>? headers}) =>
       (super.noSuchMethod(
         Invocation.method(#head, [url], {#headers: headers}),
-        returnValue: _i7.Future<_i5.Response>.value(
-          _FakeResponse_3(
+        returnValue: _i8.Future<_i7.Response>.value(
+          _FakeResponse_5(
             this,
             Invocation.method(#head, [url], {#headers: headers}),
           ),
         ),
-      ) as _i7.Future<_i5.Response>);
+      ) as _i8.Future<_i7.Response>);
 
   @override
-  _i7.Future<_i5.Response> get(Uri? url, {Map<String, String>? headers}) =>
+  _i8.Future<_i7.Response> get(Uri? url, {Map<String, String>? headers}) =>
       (super.noSuchMethod(
         Invocation.method(#get, [url], {#headers: headers}),
-        returnValue: _i7.Future<_i5.Response>.value(
-          _FakeResponse_3(
+        returnValue: _i8.Future<_i7.Response>.value(
+          _FakeResponse_5(
             this,
             Invocation.method(#get, [url], {#headers: headers}),
           ),
         ),
-      ) as _i7.Future<_i5.Response>);
+      ) as _i8.Future<_i7.Response>);
 
   @override
-  _i7.Future<_i5.Response> post(
+  _i8.Future<_i7.Response> post(
     Uri? url, {
     Map<String, String>? headers,
     Object? body,
-    _i27.Encoding? encoding,
+    _i48.Encoding? encoding,
   }) => (super.noSuchMethod(
     Invocation.method(
       #post,
       [url],
       {#headers: headers, #body: body, #encoding: encoding},
     ),
-    returnValue: _i7.Future<_i5.Response>.value(
-      _FakeResponse_3(
+    returnValue: _i8.Future<_i7.Response>.value(
+      _FakeResponse_5(
         this,
         Invocation.method(
           #post,
@@ -676,22 +1280,22 @@ class MockHttpClient extends _i1.Mock implements _i5.Client {
         ),
       ),
     ),
-  ) as _i7.Future<_i5.Response>);
+  ) as _i8.Future<_i7.Response>);
 
   @override
-  _i7.Future<_i5.Response> put(
+  _i8.Future<_i7.Response> put(
     Uri? url, {
     Map<String, String>? headers,
     Object? body,
-    _i27.Encoding? encoding,
+    _i48.Encoding? encoding,
   }) => (super.noSuchMethod(
     Invocation.method(
       #put,
       [url],
       {#headers: headers, #body: body, #encoding: encoding},
     ),
-    returnValue: _i7.Future<_i5.Response>.value(
-      _FakeResponse_3(
+    returnValue: _i8.Future<_i7.Response>.value(
+      _FakeResponse_5(
         this,
         Invocation.method(
           #put,
@@ -700,22 +1304,22 @@ class MockHttpClient extends _i1.Mock implements _i5.Client {
         ),
       ),
     ),
-  ) as _i7.Future<_i5.Response>);
+  ) as _i8.Future<_i7.Response>);
 
   @override
-  _i7.Future<_i5.Response> patch(
+  _i8.Future<_i7.Response> patch(
     Uri? url, {
     Map<String, String>? headers,
     Object? body,
-    _i27.Encoding? encoding,
+    _i48.Encoding? encoding,
   }) => (super.noSuchMethod(
     Invocation.method(
       #patch,
       [url],
       {#headers: headers, #body: body, #encoding: encoding},
     ),
-    returnValue: _i7.Future<_i5.Response>.value(
-      _FakeResponse_3(
+    returnValue: _i8.Future<_i7.Response>.value(
+      _FakeResponse_5(
         this,
         Invocation.method(
           #patch,
@@ -724,22 +1328,22 @@ class MockHttpClient extends _i1.Mock implements _i5.Client {
         ),
       ),
     ),
-  ) as _i7.Future<_i5.Response>);
+  ) as _i8.Future<_i7.Response>);
 
   @override
-  _i7.Future<_i5.Response> delete(
+  _i8.Future<_i7.Response> delete(
     Uri? url, {
     Map<String, String>? headers,
     Object? body,
-    _i27.Encoding? encoding,
+    _i48.Encoding? encoding,
   }) => (super.noSuchMethod(
     Invocation.method(
       #delete,
       [url],
       {#headers: headers, #body: body, #encoding: encoding},
     ),
-    returnValue: _i7.Future<_i5.Response>.value(
-      _FakeResponse_3(
+    returnValue: _i8.Future<_i7.Response>.value(
+      _FakeResponse_5(
         this,
         Invocation.method(
           #delete,
@@ -748,37 +1352,37 @@ class MockHttpClient extends _i1.Mock implements _i5.Client {
         ),
       ),
     ),
-  ) as _i7.Future<_i5.Response>);
+  ) as _i8.Future<_i7.Response>);
 
   @override
-  _i7.Future<String> read(Uri? url, {Map<String, String>? headers}) =>
+  _i8.Future<String> read(Uri? url, {Map<String, String>? headers}) =>
       (super.noSuchMethod(
         Invocation.method(#read, [url], {#headers: headers}),
-        returnValue: _i7.Future<String>.value(
+        returnValue: _i8.Future<String>.value(
           _i19.dummyValue<String>(
             this,
             Invocation.method(#read, [url], {#headers: headers}),
           ),
         ),
-      ) as _i7.Future<String>);
+      ) as _i8.Future<String>);
 
   @override
-  _i7.Future<_i28.Uint8List> readBytes(
+  _i8.Future<_i49.Uint8List> readBytes(
     Uri? url, {
     Map<String, String>? headers,
   }) => (super.noSuchMethod(
     Invocation.method(#readBytes, [url], {#headers: headers}),
-    returnValue: _i7.Future<_i28.Uint8List>.value(_i28.Uint8List(0)),
-  ) as _i7.Future<_i28.Uint8List>);
+    returnValue: _i8.Future<_i49.Uint8List>.value(_i49.Uint8List(0)),
+  ) as _i8.Future<_i49.Uint8List>);
 
   @override
-  _i7.Future<_i5.StreamedResponse> send(_i5.BaseRequest? request) =>
+  _i8.Future<_i7.StreamedResponse> send(_i7.BaseRequest? request) =>
       (super.noSuchMethod(
         Invocation.method(#send, [request]),
-        returnValue: _i7.Future<_i5.StreamedResponse>.value(
-          _FakeStreamedResponse_4(this, Invocation.method(#send, [request])),
+        returnValue: _i8.Future<_i7.StreamedResponse>.value(
+          _FakeStreamedResponse_6(this, Invocation.method(#send, [request])),
         ),
-      ) as _i7.Future<_i5.StreamedResponse>);
+      ) as _i8.Future<_i7.StreamedResponse>);
 
   @override
   void close() => super.noSuchMethod(

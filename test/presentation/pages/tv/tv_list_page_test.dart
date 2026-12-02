@@ -1,31 +1,34 @@
-import 'package:ditonton/common/state_enum.dart';
+import 'package:ditonton/common/request_state.dart';
+import 'package:ditonton/presentation/bloc/list_bloc.dart';
+import 'package:ditonton/presentation/bloc/tv/tv_list_blocs.dart';
 import 'package:ditonton/presentation/pages/tv_list_page.dart';
-import 'package:ditonton/presentation/provider/tv_list_notifier.dart';
 import 'package:ditonton/presentation/widgets/tv_card.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mockito/annotations.dart';
-import 'package:mockito/mockito.dart';
-import 'package:provider/provider.dart';
+import 'package:mocktail/mocktail.dart';
 
 import '../../../dummy_data/dummy_tv_objects.dart';
-import 'tv_list_page_test.mocks.dart';
+import '../../../helpers/bloc_mocks.dart';
 
-@GenerateMocks([TvListNotifier])
 void main() {
-  late MockTvListNotifier mockNotifier;
+  late MockOnTheAirTvBloc onTheAirBloc;
+  late MockPopularTvBloc popularBloc;
+  late MockTopRatedTvBloc topRatedBloc;
 
   setUp(() {
-    mockNotifier = MockTvListNotifier();
-    when(mockNotifier.onTheAirTv).thenReturn(testTvList);
-    when(mockNotifier.popularTv).thenReturn(testTvList);
-    when(mockNotifier.topRatedTv).thenReturn(testTvList);
-    when(mockNotifier.message).thenReturn('Error message');
+    onTheAirBloc = MockOnTheAirTvBloc();
+    popularBloc = MockPopularTvBloc();
+    topRatedBloc = MockTopRatedTvBloc();
   });
 
   Widget makeTestableWidget(Widget body) {
-    return ChangeNotifierProvider<TvListNotifier>.value(
-      value: mockNotifier,
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider<OnTheAirTvBloc>.value(value: onTheAirBloc),
+        BlocProvider<PopularTvBloc>.value(value: popularBloc),
+        BlocProvider<TopRatedTvBloc>.value(value: topRatedBloc),
+      ],
       child: MaterialApp(home: body),
     );
   }
@@ -34,18 +37,17 @@ void main() {
     const page = TvListPage(category: TvCategory.onTheAir);
 
     testWidgets('should fetch data and show title', (tester) async {
-      when(mockNotifier.onTheAirState).thenReturn(RequestState.loading);
+      when(() => onTheAirBloc.state).thenReturn(const RequestLoading());
 
       await tester.pumpWidget(makeTestableWidget(page));
-      await tester.pump();
 
-      verify(mockNotifier.fetchOnTheAirTv());
+      verify(() => onTheAirBloc.add(const FetchList())).called(1);
       expect(find.text('On The Air TV Series'), findsOneWidget);
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
     });
 
     testWidgets('should display list when data is loaded', (tester) async {
-      when(mockNotifier.onTheAirState).thenReturn(RequestState.loaded);
+      when(() => onTheAirBloc.state).thenReturn(RequestLoaded(testTvList));
 
       await tester.pumpWidget(makeTestableWidget(page));
 
@@ -57,16 +59,16 @@ void main() {
     const page = TvListPage(category: TvCategory.popular);
 
     testWidgets('should fetch data when page is opened', (tester) async {
-      when(mockNotifier.popularState).thenReturn(RequestState.loading);
+      when(() => popularBloc.state).thenReturn(const RequestEmpty());
 
       await tester.pumpWidget(makeTestableWidget(page));
-      await tester.pump();
 
-      verify(mockNotifier.fetchPopularTv());
+      verify(() => popularBloc.add(const FetchList())).called(1);
+      expect(find.byType(ListView), findsNothing);
     });
 
     testWidgets('should display list when data is loaded', (tester) async {
-      when(mockNotifier.popularState).thenReturn(RequestState.loaded);
+      when(() => popularBloc.state).thenReturn(RequestLoaded(testTvList));
 
       await tester.pumpWidget(makeTestableWidget(page));
 
@@ -75,7 +77,8 @@ void main() {
     });
 
     testWidgets('should display error message when error', (tester) async {
-      when(mockNotifier.popularState).thenReturn(RequestState.error);
+      when(() => popularBloc.state)
+          .thenReturn(const RequestError('Error message'));
 
       await tester.pumpWidget(makeTestableWidget(page));
 
@@ -87,20 +90,12 @@ void main() {
   group('top rated', () {
     const page = TvListPage(category: TvCategory.topRated);
 
-    testWidgets('should fetch data when page is opened', (tester) async {
-      when(mockNotifier.topRatedState).thenReturn(RequestState.loading);
-
-      await tester.pumpWidget(makeTestableWidget(page));
-      await tester.pump();
-
-      verify(mockNotifier.fetchTopRatedTv());
-    });
-
-    testWidgets('should display list when data is loaded', (tester) async {
-      when(mockNotifier.topRatedState).thenReturn(RequestState.loaded);
+    testWidgets('should fetch data and display list', (tester) async {
+      when(() => topRatedBloc.state).thenReturn(RequestLoaded(testTvList));
 
       await tester.pumpWidget(makeTestableWidget(page));
 
+      verify(() => topRatedBloc.add(const FetchList())).called(1);
       expect(find.byType(TvCard), findsOneWidget);
     });
   });

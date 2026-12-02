@@ -1,4 +1,7 @@
-import 'package:ditonton/common/state_enum.dart';
+import 'package:ditonton/common/request_state.dart';
+import 'package:ditonton/domain/entities/movie.dart';
+import 'package:ditonton/presentation/bloc/list_bloc.dart';
+import 'package:ditonton/presentation/bloc/movie/movie_list_blocs.dart';
 import 'package:ditonton/presentation/pages/home_movie_page.dart';
 import 'package:ditonton/presentation/pages/home_tv_page.dart';
 import 'package:ditonton/presentation/pages/movie_detail_page.dart';
@@ -8,36 +11,38 @@ import 'package:ditonton/presentation/pages/top_rated_movies_page.dart';
 import 'package:ditonton/presentation/pages/watchlist_movies_page.dart';
 import 'package:ditonton/presentation/pages/watchlist_tv_page.dart';
 import 'package:ditonton/presentation/pages/about_page.dart';
-import 'package:ditonton/presentation/provider/movie_list_notifier.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mockito/annotations.dart';
-import 'package:mockito/mockito.dart';
-import 'package:provider/provider.dart';
+import 'package:mocktail/mocktail.dart';
 
 import '../../dummy_data/dummy_objects.dart';
-import 'home_movie_page_test.mocks.dart';
+import '../../helpers/bloc_mocks.dart';
 
-@GenerateMocks([MovieListNotifier])
 void main() {
-  late MockMovieListNotifier mockNotifier;
+  late MockNowPlayingMoviesBloc nowPlayingBloc;
+  late MockPopularMoviesBloc popularBloc;
+  late MockTopRatedMoviesBloc topRatedBloc;
 
   setUp(() {
-    mockNotifier = MockMovieListNotifier();
+    nowPlayingBloc = MockNowPlayingMoviesBloc();
+    popularBloc = MockPopularMoviesBloc();
+    topRatedBloc = MockTopRatedMoviesBloc();
   });
 
-  void arrangeState(RequestState state) {
-    when(mockNotifier.nowPlayingState).thenReturn(state);
-    when(mockNotifier.popularMoviesState).thenReturn(state);
-    when(mockNotifier.topRatedMoviesState).thenReturn(state);
-    when(mockNotifier.nowPlayingMovies).thenReturn(testMovieList);
-    when(mockNotifier.popularMovies).thenReturn(testMovieList);
-    when(mockNotifier.topRatedMovies).thenReturn(testMovieList);
+  void arrangeState(RequestState<List<Movie>> state) {
+    when(() => nowPlayingBloc.state).thenReturn(state);
+    when(() => popularBloc.state).thenReturn(state);
+    when(() => topRatedBloc.state).thenReturn(state);
   }
 
   Widget makeTestableWidget() {
-    return ChangeNotifierProvider<MovieListNotifier>.value(
-      value: mockNotifier,
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider<NowPlayingMoviesBloc>.value(value: nowPlayingBloc),
+        BlocProvider<PopularMoviesBloc>.value(value: popularBloc),
+        BlocProvider<TopRatedMoviesBloc>.value(value: topRatedBloc),
+      ],
       child: MaterialApp(
         home: HomeMoviePage(),
         onGenerateRoute: (settings) => MaterialPageRoute(
@@ -50,21 +55,20 @@ void main() {
   testWidgets('should fetch all movie categories when page is opened', (
     tester,
   ) async {
-    arrangeState(RequestState.loading);
+    arrangeState(const RequestLoading());
 
     await tester.pumpWidget(makeTestableWidget());
-    await tester.pump();
 
-    verify(mockNotifier.fetchNowPlayingMovies());
-    verify(mockNotifier.fetchPopularMovies());
-    verify(mockNotifier.fetchTopRatedMovies());
+    verify(() => nowPlayingBloc.add(const FetchList())).called(1);
+    verify(() => popularBloc.add(const FetchList())).called(1);
+    verify(() => topRatedBloc.add(const FetchList())).called(1);
     expect(find.byType(CircularProgressIndicator), findsNWidgets(3));
   });
 
   testWidgets('should display three movie lists when data is loaded', (
     tester,
   ) async {
-    arrangeState(RequestState.loaded);
+    arrangeState(RequestLoaded(testMovieList));
 
     await tester.pumpWidget(makeTestableWidget());
 
@@ -72,7 +76,7 @@ void main() {
   });
 
   testWidgets('should display failed text when error', (tester) async {
-    arrangeState(RequestState.error);
+    arrangeState(const RequestError('Failed'));
 
     await tester.pumpWidget(makeTestableWidget());
 
@@ -82,7 +86,7 @@ void main() {
   testWidgets('should open movie detail when a poster is tapped', (
     tester,
   ) async {
-    arrangeState(RequestState.loaded);
+    arrangeState(RequestLoaded(testMovieList));
 
     await tester.pumpWidget(makeTestableWidget());
     await tester.tap(find.byType(InkWell).first);
@@ -100,7 +104,7 @@ void main() {
   };
   for (final entry in headerRoutes.entries) {
     testWidgets('should open ${entry.value} from see more', (tester) async {
-      arrangeState(RequestState.error);
+      arrangeState(const RequestError('Failed'));
 
       await tester.pumpWidget(makeTestableWidget());
       await tester.tap(find.text('See More').at(entry.key));
@@ -111,7 +115,7 @@ void main() {
   }
 
   testWidgets('should open search page from the app bar', (tester) async {
-    arrangeState(RequestState.error);
+    arrangeState(const RequestError('Failed'));
 
     await tester.pumpWidget(makeTestableWidget());
     await tester.tap(find.byIcon(Icons.search));
@@ -128,7 +132,7 @@ void main() {
   };
   for (final entry in drawerRoutes.entries) {
     testWidgets('should open ${entry.value} from the drawer', (tester) async {
-      arrangeState(RequestState.error);
+      arrangeState(const RequestError('Failed'));
 
       await tester.pumpWidget(makeTestableWidget());
       await tester.tap(find.byTooltip('Open navigation menu'));
@@ -141,7 +145,7 @@ void main() {
   }
 
   testWidgets('should close the drawer when movies is tapped', (tester) async {
-    arrangeState(RequestState.error);
+    arrangeState(const RequestError('Failed'));
 
     await tester.pumpWidget(makeTestableWidget());
     await tester.tap(find.byTooltip('Open navigation menu'));

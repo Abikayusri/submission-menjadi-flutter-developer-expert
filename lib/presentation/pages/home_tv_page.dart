@@ -1,12 +1,13 @@
 import 'package:ditonton/common/constants.dart';
-import 'package:ditonton/common/state_enum.dart';
+import 'package:ditonton/common/request_state.dart';
 import 'package:ditonton/domain/entities/tv.dart';
 import 'package:ditonton/presentation/pages/search_tv_page.dart';
 import 'package:ditonton/presentation/pages/tv_list_page.dart';
-import 'package:ditonton/presentation/provider/tv_list_notifier.dart';
+import 'package:ditonton/presentation/bloc/list_bloc.dart';
+import 'package:ditonton/presentation/bloc/tv/tv_list_blocs.dart';
 import 'package:ditonton/presentation/widgets/tv_poster_list.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 class HomeTvPage extends StatefulWidget {
   static const routeName = '/home-tv';
@@ -21,13 +22,9 @@ class _HomeTvPageState extends State<HomeTvPage> {
   @override
   void initState() {
     super.initState();
-    Future.microtask(() {
-      if (!mounted) return;
-      context.read<TvListNotifier>()
-        ..fetchOnTheAirTv()
-        ..fetchPopularTv()
-        ..fetchTopRatedTv();
-    });
+    context.read<OnTheAirTvBloc>().add(const FetchList());
+    context.read<PopularTvBloc>().add(const FetchList());
+    context.read<TopRatedTvBloc>().add(const FetchList());
   }
 
   @override
@@ -46,18 +43,16 @@ class _HomeTvPageState extends State<HomeTvPage> {
       body: Padding(
         padding: const EdgeInsets.all(8),
         child: SingleChildScrollView(
-          child: Consumer<TvListNotifier>(
-            builder: (context, data, child) => Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _SubHeading(category: TvCategory.onTheAir),
-                _TvSection(state: data.onTheAirState, tvList: data.onTheAirTv),
-                _SubHeading(category: TvCategory.popular),
-                _TvSection(state: data.popularState, tvList: data.popularTv),
-                _SubHeading(category: TvCategory.topRated),
-                _TvSection(state: data.topRatedState, tvList: data.topRatedTv),
-              ],
-            ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: const [
+              _SubHeading(category: TvCategory.onTheAir),
+              _TvSection<OnTheAirTvBloc>(),
+              _SubHeading(category: TvCategory.popular),
+              _TvSection<PopularTvBloc>(),
+              _SubHeading(category: TvCategory.topRated),
+              _TvSection<TopRatedTvBloc>(),
+            ],
           ),
         ),
       ),
@@ -94,18 +89,17 @@ class _SubHeading extends StatelessWidget {
   }
 }
 
-class _TvSection extends StatelessWidget {
-  const _TvSection({required this.state, required this.tvList});
-
-  final RequestState state;
-  final List<Tv> tvList;
+class _TvSection<B extends ListBloc<Tv>> extends StatelessWidget {
+  const _TvSection();
 
   @override
   Widget build(BuildContext context) {
-    return switch (state) {
-      RequestState.loading => const Center(child: CircularProgressIndicator()),
-      RequestState.loaded => TvPosterList(tvList),
-      _ => const Text('Failed'),
-    };
+    return BlocBuilder<B, RequestState<List<Tv>>>(
+      builder: (context, state) => switch (state) {
+        RequestLoading() => const Center(child: CircularProgressIndicator()),
+        RequestLoaded(data: final tvList) => TvPosterList(tvList),
+        _ => const Text('Failed'),
+      },
+    );
   }
 }

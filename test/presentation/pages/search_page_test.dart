@@ -1,29 +1,26 @@
-import 'package:ditonton/common/state_enum.dart';
-import 'package:ditonton/domain/entities/movie.dart';
+import 'package:ditonton/common/request_state.dart';
+import 'package:ditonton/presentation/bloc/movie/movie_search_bloc.dart';
 import 'package:ditonton/presentation/pages/movie_detail_page.dart';
 import 'package:ditonton/presentation/pages/search_page.dart';
-import 'package:ditonton/presentation/provider/movie_search_notifier.dart';
 import 'package:ditonton/presentation/widgets/movie_card_list.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mockito/annotations.dart';
-import 'package:mockito/mockito.dart';
-import 'package:provider/provider.dart';
+import 'package:mocktail/mocktail.dart';
 
 import '../../dummy_data/dummy_objects.dart';
-import 'search_page_test.mocks.dart';
+import '../../helpers/bloc_mocks.dart';
 
-@GenerateMocks([MovieSearchNotifier])
 void main() {
-  late MockMovieSearchNotifier mockNotifier;
+  late MockMovieSearchBloc mockBloc;
 
   setUp(() {
-    mockNotifier = MockMovieSearchNotifier();
+    mockBloc = MockMovieSearchBloc();
   });
 
   Widget makeTestableWidget() {
-    return ChangeNotifierProvider<MovieSearchNotifier>.value(
-      value: mockNotifier,
+    return BlocProvider<MovieSearchBloc>.value(
+      value: mockBloc,
       child: MaterialApp(
         home: SearchPage(),
         onGenerateRoute: (settings) => MaterialPageRoute(
@@ -34,17 +31,18 @@ void main() {
   }
 
   testWidgets('should search movies when query is submitted', (tester) async {
-    when(mockNotifier.state).thenReturn(RequestState.empty);
+    when(() => mockBloc.state).thenReturn(const RequestEmpty());
 
     await tester.pumpWidget(makeTestableWidget());
     await tester.enterText(find.byType(TextField), 'spiderman');
     await tester.testTextInput.receiveAction(TextInputAction.search);
 
-    verify(mockNotifier.fetchMovieSearch('spiderman'));
+    verify(() => mockBloc.add(const MovieSearchSubmitted('spiderman')))
+        .called(1);
   });
 
   testWidgets('should display progress bar when loading', (tester) async {
-    when(mockNotifier.state).thenReturn(RequestState.loading);
+    when(() => mockBloc.state).thenReturn(const RequestLoading());
 
     await tester.pumpWidget(makeTestableWidget());
 
@@ -52,8 +50,7 @@ void main() {
   });
 
   testWidgets('should display movie cards when data is loaded', (tester) async {
-    when(mockNotifier.state).thenReturn(RequestState.loaded);
-    when(mockNotifier.searchResult).thenReturn(testMovieList);
+    when(() => mockBloc.state).thenReturn(RequestLoaded(testMovieList));
 
     await tester.pumpWidget(makeTestableWidget());
 
@@ -61,8 +58,7 @@ void main() {
   });
 
   testWidgets('should open movie detail when a card is tapped', (tester) async {
-    when(mockNotifier.state).thenReturn(RequestState.loaded);
-    when(mockNotifier.searchResult).thenReturn(testMovieList);
+    when(() => mockBloc.state).thenReturn(RequestLoaded(testMovieList));
 
     await tester.pumpWidget(makeTestableWidget());
     await tester.tap(find.byType(MovieCard));
@@ -74,11 +70,8 @@ void main() {
     );
   });
 
-  testWidgets('should display nothing when result is empty state', (
-    tester,
-  ) async {
-    when(mockNotifier.state).thenReturn(RequestState.error);
-    when(mockNotifier.searchResult).thenReturn(<Movie>[]);
+  testWidgets('should display nothing when search fails', (tester) async {
+    when(() => mockBloc.state).thenReturn(const RequestError('Failed'));
 
     await tester.pumpWidget(makeTestableWidget());
 

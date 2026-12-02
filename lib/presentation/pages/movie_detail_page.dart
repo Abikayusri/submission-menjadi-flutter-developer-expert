@@ -3,11 +3,14 @@ import 'package:ditonton/common/constants.dart';
 import 'package:ditonton/domain/entities/genre.dart';
 import 'package:ditonton/domain/entities/movie.dart';
 import 'package:ditonton/domain/entities/movie_detail.dart';
-import 'package:ditonton/presentation/provider/movie_detail_notifier.dart';
-import 'package:ditonton/common/state_enum.dart';
+import 'package:ditonton/presentation/bloc/movie/movie_detail_bloc.dart';
+import 'package:ditonton/presentation/bloc/movie/movie_recommendations_bloc.dart';
+import 'package:ditonton/presentation/bloc/movie/movie_watchlist_status_bloc.dart';
+import 'package:ditonton/presentation/bloc/watchlist_status_state.dart';
+import 'package:ditonton/common/request_state.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_rating_bar/flutter_rating_bar.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 class MovieDetailPage extends StatefulWidget {
   static const routeName = '/detail';
@@ -23,34 +26,40 @@ class _MovieDetailPageState extends State<MovieDetailPage> {
   @override
   void initState() {
     super.initState();
-    Future.microtask(() {
-      if (!mounted) return;
-      Provider.of<MovieDetailNotifier>(context, listen: false)
-        ..fetchMovieDetail(widget.id)
-        ..loadWatchlistStatus(widget.id);
-    });
+    context.read<MovieDetailBloc>().add(FetchMovieDetail(widget.id));
+    context.read<MovieRecommendationsBloc>().add(
+      FetchMovieRecommendations(widget.id),
+    );
+    context.read<MovieWatchlistStatusBloc>().add(
+      LoadMovieWatchlistStatus(widget.id),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Consumer<MovieDetailNotifier>(
-        builder: (context, provider, child) {
-          if (provider.movieState == RequestState.loading) {
-            return Center(child: CircularProgressIndicator());
-          } else if (provider.movieState == RequestState.loaded) {
-            final movie = provider.movie;
-            return SafeArea(
-              child: DetailContent(
-                movie,
-                provider.movieRecommendations,
-                provider.isAddedToWatchlist,
-              ),
+      body: BlocListener<MovieWatchlistStatusBloc, WatchlistStatusState>(
+        listenWhen: (previous, current) => current.message.isNotEmpty,
+        listener: (context, state) {
+          if (state.isFailure) {
+            showDialog(
+              context: context,
+              builder: (context) => AlertDialog(content: Text(state.message)),
             );
           } else {
-            return Text(provider.message);
+            ScaffoldMessenger.of(context)
+                .showSnackBar(SnackBar(content: Text(state.message)));
           }
         },
+        child: BlocBuilder<MovieDetailBloc, RequestState<MovieDetail>>(
+          builder: (context, state) => switch (state) {
+            RequestLoaded(data: final movie) => SafeArea(
+              child: DetailContent(movie),
+            ),
+            RequestError(:final message) => Text(message),
+            _ => Center(child: CircularProgressIndicator()),
+          },
+        ),
       ),
     );
   }
@@ -58,15 +67,8 @@ class _MovieDetailPageState extends State<MovieDetailPage> {
 
 class DetailContent extends StatelessWidget {
   final MovieDetail movie;
-  final List<Movie> recommendations;
-  final bool isAddedWatchlist;
 
-  const DetailContent(
-    this.movie,
-    this.recommendations,
-    this.isAddedWatchlist, {
-    super.key,
-  });
+  const DetailContent(this.movie, {super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -100,52 +102,7 @@ class DetailContent extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(movie.title, style: kHeading5),
-                            FilledButton(
-                              onPressed: () async {
-                                final notifier =
-                                    Provider.of<MovieDetailNotifier>(
-                                      context,
-                                      listen: false,
-                                    );
-                                if (!isAddedWatchlist) {
-                                  await notifier.addWatchlist(movie);
-                                } else {
-                                  await notifier.removeFromWatchlist(movie);
-                                }
-                                if (!context.mounted) return;
-
-                                final message = notifier.watchlistMessage;
-
-                                if (message ==
-                                        MovieDetailNotifier
-                                            .watchlistAddSuccessMessage ||
-                                    message ==
-                                        MovieDetailNotifier
-                                            .watchlistRemoveSuccessMessage) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(content: Text(message)),
-                                  );
-                                } else {
-                                  showDialog(
-                                    context: context,
-                                    builder: (context) {
-                                      return AlertDialog(
-                                        content: Text(message),
-                                      );
-                                    },
-                                  );
-                                }
-                              },
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  isAddedWatchlist
-                                      ? Icon(Icons.check)
-                                      : Icon(Icons.add),
-                                  Text('Watchlist'),
-                                ],
-                              ),
-                            ),
+                            _WatchlistButton(movie),
                             Text(_showGenres(movie.genres)),
                             Text(_showDuration(movie.runtime)),
                             Row(
@@ -165,64 +122,7 @@ class DetailContent extends StatelessWidget {
                             Text(movie.overview),
                             SizedBox(height: 16),
                             Text('Recommendations', style: kHeading6),
-                            Consumer<MovieDetailNotifier>(
-                              builder: (context, data, child) {
-                                if (data.recommendationState ==
-                                    RequestState.loading) {
-                                  return Center(
-                                    child: CircularProgressIndicator(),
-                                  );
-                                } else if (data.recommendationState ==
-                                    RequestState.error) {
-                                  return Text(data.message);
-                                } else if (data.recommendationState ==
-                                    RequestState.loaded) {
-                                  return SizedBox(
-                                    height: 150,
-                                    child: ListView.builder(
-                                      scrollDirection: Axis.horizontal,
-                                      itemBuilder: (context, index) {
-                                        final movie = recommendations[index];
-                                        return Padding(
-                                          padding: const EdgeInsets.all(4.0),
-                                          child: InkWell(
-                                            onTap: () {
-                                              Navigator.pushReplacementNamed(
-                                                context,
-                                                MovieDetailPage.routeName,
-                                                arguments: movie.id,
-                                              );
-                                            },
-                                            child: ClipRRect(
-                                              borderRadius: BorderRadius.all(
-                                                Radius.circular(8),
-                                              ),
-                                              child: CachedNetworkImage(
-                                                imageUrl:
-                                                    'https://image.tmdb.org/t/p/w500${movie.posterPath}',
-                                                placeholder: (context, url) =>
-                                                    Center(
-                                                      child:
-                                                          CircularProgressIndicator(),
-                                                    ),
-                                                errorWidget: (
-                                                  context,
-                                                  url,
-                                                  error,
-                                                ) => Icon(Icons.error),
-                                              ),
-                                            ),
-                                          ),
-                                        );
-                                      },
-                                      itemCount: recommendations.length,
-                                    ),
-                                  );
-                                } else {
-                                  return Container();
-                                }
-                              },
-                            ),
+                            const _Recommendations(),
                           ],
                         ),
                       ),
@@ -272,5 +172,74 @@ class DetailContent extends StatelessWidget {
     } else {
       return '${minutes}m';
     }
+  }
+}
+
+class _WatchlistButton extends StatelessWidget {
+  const _WatchlistButton(this.movie);
+
+  final MovieDetail movie;
+
+  @override
+  Widget build(BuildContext context) {
+    final isAdded = context.select(
+      (MovieWatchlistStatusBloc bloc) => bloc.state.isAdded,
+    );
+    return FilledButton(
+      onPressed: () => context.read<MovieWatchlistStatusBloc>().add(
+        isAdded ? RemoveMovieFromWatchlist(movie) : AddMovieToWatchlist(movie),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [Icon(isAdded ? Icons.check : Icons.add), Text('Watchlist')],
+      ),
+    );
+  }
+}
+
+class _Recommendations extends StatelessWidget {
+  const _Recommendations();
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<MovieRecommendationsBloc, RequestState<List<Movie>>>(
+      builder: (context, state) => switch (state) {
+        RequestLoading() => Center(child: CircularProgressIndicator()),
+        RequestError(:final message) => Text(message),
+        RequestLoaded(data: final recommendations) => SizedBox(
+          height: 150,
+          child: ListView.builder(
+            scrollDirection: Axis.horizontal,
+            itemBuilder: (context, index) {
+              final movie = recommendations[index];
+              return Padding(
+                padding: const EdgeInsets.all(4.0),
+                child: InkWell(
+                  onTap: () {
+                    Navigator.pushReplacementNamed(
+                      context,
+                      MovieDetailPage.routeName,
+                      arguments: movie.id,
+                    );
+                  },
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.all(Radius.circular(8)),
+                    child: CachedNetworkImage(
+                      imageUrl:
+                          'https://image.tmdb.org/t/p/w500${movie.posterPath}',
+                      placeholder: (context, url) =>
+                          Center(child: CircularProgressIndicator()),
+                      errorWidget: (context, url, error) => Icon(Icons.error),
+                    ),
+                  ),
+                ),
+              );
+            },
+            itemCount: recommendations.length,
+          ),
+        ),
+        RequestEmpty() => Container(),
+      },
+    );
   }
 }

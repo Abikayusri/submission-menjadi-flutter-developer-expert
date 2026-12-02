@@ -1,67 +1,68 @@
-import 'package:ditonton/common/state_enum.dart';
-import 'package:ditonton/domain/entities/movie.dart';
+import 'package:ditonton/common/request_state.dart';
+import 'package:ditonton/presentation/bloc/list_bloc.dart';
+import 'package:ditonton/presentation/bloc/movie/movie_list_blocs.dart';
 import 'package:ditonton/presentation/pages/top_rated_movies_page.dart';
-import 'package:ditonton/presentation/provider/top_rated_movies_notifier.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mockito/annotations.dart';
-import 'package:mockito/mockito.dart';
-import 'package:provider/provider.dart';
+import 'package:mocktail/mocktail.dart';
 
-import 'top_rated_movies_page_test.mocks.dart';
+import '../../dummy_data/dummy_objects.dart';
+import '../../helpers/bloc_mocks.dart';
 
-@GenerateMocks([TopRatedMoviesNotifier])
 void main() {
-  late MockTopRatedMoviesNotifier mockNotifier;
+  late MockTopRatedMoviesBloc mockBloc;
 
   setUp(() {
-    mockNotifier = MockTopRatedMoviesNotifier();
+    mockBloc = MockTopRatedMoviesBloc();
   });
 
   Widget makeTestableWidget(Widget body) {
-    return ChangeNotifierProvider<TopRatedMoviesNotifier>.value(
-      value: mockNotifier,
+    return BlocProvider<TopRatedMoviesBloc>.value(
+      value: mockBloc,
       child: MaterialApp(home: body),
     );
   }
 
-  testWidgets('Page should display progress bar when loading', (
-    WidgetTester tester,
+  testWidgets('Page should fetch data and display progress bar when loading', (
+    tester,
   ) async {
-    when(mockNotifier.state).thenReturn(RequestState.loading);
-
-    final progressFinder = find.byType(CircularProgressIndicator);
-    final centerFinder = find.byType(Center);
+    when(() => mockBloc.state).thenReturn(const RequestLoading());
 
     await tester.pumpWidget(makeTestableWidget(TopRatedMoviesPage()));
 
-    expect(centerFinder, findsOneWidget);
-    expect(progressFinder, findsOneWidget);
+    verify(() => mockBloc.add(const FetchList())).called(1);
+    expect(find.byType(Center), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
   });
 
-  testWidgets('Page should display when data is loaded', (
-    WidgetTester tester,
+  testWidgets('Page should display ListView when data is loaded', (
+    tester,
   ) async {
-    when(mockNotifier.state).thenReturn(RequestState.loaded);
-    when(mockNotifier.movies).thenReturn(<Movie>[]);
-
-    final listViewFinder = find.byType(ListView);
+    when(() => mockBloc.state).thenReturn(RequestLoaded(testMovieList));
 
     await tester.pumpWidget(makeTestableWidget(TopRatedMoviesPage()));
 
-    expect(listViewFinder, findsOneWidget);
+    expect(find.byType(ListView), findsOneWidget);
   });
 
   testWidgets('Page should display text with message when Error', (
-    WidgetTester tester,
+    tester,
   ) async {
-    when(mockNotifier.state).thenReturn(RequestState.error);
-    when(mockNotifier.message).thenReturn('Error message');
-
-    final textFinder = find.byKey(Key('error_message'));
+    when(() => mockBloc.state).thenReturn(const RequestError('Error message'));
 
     await tester.pumpWidget(makeTestableWidget(TopRatedMoviesPage()));
 
-    expect(textFinder, findsOneWidget);
+    expect(find.byKey(Key('error_message')), findsOneWidget);
+  });
+
+  testWidgets('Page should display nothing when state is empty', (
+    tester,
+  ) async {
+    when(() => mockBloc.state).thenReturn(const RequestEmpty());
+
+    await tester.pumpWidget(makeTestableWidget(TopRatedMoviesPage()));
+
+    expect(find.byType(ListView), findsNothing);
   });
 }
