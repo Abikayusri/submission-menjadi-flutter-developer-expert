@@ -31,13 +31,13 @@ class TvDetailNotifier extends ChangeNotifier {
   late TvDetail _tv;
   TvDetail get tv => _tv;
 
-  RequestState _tvState = RequestState.Empty;
+  RequestState _tvState = RequestState.empty;
   RequestState get tvState => _tvState;
 
   List<Tv> _recommendations = [];
   List<Tv> get recommendations => _recommendations;
 
-  RequestState _recommendationState = RequestState.Empty;
+  RequestState _recommendationState = RequestState.empty;
   RequestState get recommendationState => _recommendationState;
 
   String _message = '';
@@ -50,7 +50,7 @@ class TvDetailNotifier extends ChangeNotifier {
   String get watchlistMessage => _watchlistMessage;
 
   Future<void> fetchTvDetail(int id) async {
-    _tvState = RequestState.Loading;
+    _tvState = RequestState.loading;
     notifyListeners();
 
     final detailResult = await getTvDetail.execute(id);
@@ -58,19 +58,19 @@ class TvDetailNotifier extends ChangeNotifier {
 
     detailResult.fold(
       (failure) {
-        _tvState = RequestState.Error;
+        _tvState = RequestState.error;
         _message = failure.message;
       },
       (tv) {
         _tv = tv;
-        _tvState = RequestState.Loaded;
+        _tvState = RequestState.loaded;
         recommendationResult.fold(
           (failure) {
-            _recommendationState = RequestState.Error;
+            _recommendationState = RequestState.error;
             _message = failure.message;
           },
           (tvList) {
-            _recommendationState = RequestState.Loaded;
+            _recommendationState = RequestState.loaded;
             _recommendations = tvList;
           },
         );

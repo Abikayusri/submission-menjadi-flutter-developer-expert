@@ -3,7 +3,7 @@ import 'package:ditonton/domain/entities/tv.dart';
 import 'package:ditonton/presentation/pages/search_tv_page.dart';
 import 'package:ditonton/presentation/provider/tv_search_notifier.dart';
 import 'package:ditonton/presentation/widgets/tv_card.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
@@ -28,7 +28,7 @@ void main() {
   }
 
   testWidgets('should search tv when query is submitted', (tester) async {
-    when(mockNotifier.state).thenReturn(RequestState.Empty);
+    when(mockNotifier.state).thenReturn(RequestState.empty);
 
     await tester.pumpWidget(makeTestableWidget(const SearchTvPage()));
     await tester.enterText(find.byType(TextField), 'game of thrones');
@@ -38,7 +38,7 @@ void main() {
   });
 
   testWidgets('should display progress bar when loading', (tester) async {
-    when(mockNotifier.state).thenReturn(RequestState.Loading);
+    when(mockNotifier.state).thenReturn(RequestState.loading);
 
     await tester.pumpWidget(makeTestableWidget(const SearchTvPage()));
 
@@ -46,7 +46,7 @@ void main() {
   });
 
   testWidgets('should display result when data is loaded', (tester) async {
-    when(mockNotifier.state).thenReturn(RequestState.Loaded);
+    when(mockNotifier.state).thenReturn(RequestState.loaded);
     when(mockNotifier.searchResult).thenReturn(testTvList);
 
     await tester.pumpWidget(makeTestableWidget(const SearchTvPage()));
@@ -55,7 +55,7 @@ void main() {
   });
 
   testWidgets('should display empty text when result is empty', (tester) async {
-    when(mockNotifier.state).thenReturn(RequestState.Loaded);
+    when(mockNotifier.state).thenReturn(RequestState.loaded);
     when(mockNotifier.searchResult).thenReturn(<Tv>[]);
 
     await tester.pumpWidget(makeTestableWidget(const SearchTvPage()));
@@ -64,7 +64,7 @@ void main() {
   });
 
   testWidgets('should display error message when error', (tester) async {
-    when(mockNotifier.state).thenReturn(RequestState.Error);
+    when(mockNotifier.state).thenReturn(RequestState.error);
     when(mockNotifier.message).thenReturn('Error message');
 
     await tester.pumpWidget(makeTestableWidget(const SearchTvPage()));

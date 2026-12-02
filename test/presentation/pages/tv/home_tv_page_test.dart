@@ -2,7 +2,7 @@ import 'package:ditonton/common/state_enum.dart';
 import 'package:ditonton/presentation/pages/home_tv_page.dart';
 import 'package:ditonton/presentation/pages/tv_list_page.dart';
 import 'package:ditonton/presentation/provider/tv_list_notifier.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
@@ -43,7 +43,7 @@ void main() {
   testWidgets('should fetch all tv categories when page is opened', (
     tester,
   ) async {
-    arrangeState(RequestState.Loading);
+    arrangeState(RequestState.loading);
 
     await tester.pumpWidget(makeTestableWidget(const HomeTvPage()));
     await tester.pump();
@@ -54,7 +54,7 @@ void main() {
   });
 
   testWidgets('should display progress bars when loading', (tester) async {
-    arrangeState(RequestState.Loading);
+    arrangeState(RequestState.loading);
 
     await tester.pumpWidget(makeTestableWidget(const HomeTvPage()));
 
@@ -64,7 +64,7 @@ void main() {
   testWidgets('should display three poster lists when data is loaded', (
     tester,
   ) async {
-    arrangeState(RequestState.Loaded);
+    arrangeState(RequestState.loaded);
 
     await tester.pumpWidget(makeTestableWidget(const HomeTvPage()));
 
@@ -75,7 +75,7 @@ void main() {
   });
 
   testWidgets('should display failed text when error', (tester) async {
-    arrangeState(RequestState.Error);
+    arrangeState(RequestState.error);
 
     await tester.pumpWidget(makeTestableWidget(const HomeTvPage()));
 
@@ -85,7 +85,7 @@ void main() {
   testWidgets('should open tv list page when see more is tapped', (
     tester,
   ) async {
-    arrangeState(RequestState.Error);
+    arrangeState(RequestState.error);
 
     await tester.pumpWidget(makeTestableWidget(const HomeTvPage()));
     await tester.tap(find.text('See More').at(1));
@@ -100,7 +100,7 @@ void main() {
   testWidgets('should open search page when search icon is tapped', (
     tester,
   ) async {
-    arrangeState(RequestState.Error);
+    arrangeState(RequestState.error);
 
     await tester.pumpWidget(makeTestableWidget(const HomeTvPage()));
     await tester.tap(find.byIcon(Icons.search));

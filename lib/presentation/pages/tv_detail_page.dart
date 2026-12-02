@@ -5,7 +5,7 @@ import 'package:ditonton/domain/entities/tv_detail.dart';
 import 'package:ditonton/presentation/pages/tv_season_page.dart';
 import 'package:ditonton/presentation/provider/tv_detail_notifier.dart';
 import 'package:ditonton/presentation/widgets/tv_poster_list.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_rating_bar/flutter_rating_bar.dart';
 import 'package:provider/provider.dart';
 
@@ -37,10 +37,10 @@ class _TvDetailPageState extends State<TvDetailPage> {
     return Scaffold(
       body: Consumer<TvDetailNotifier>(
         builder: (context, provider, child) => switch (provider.tvState) {
-          RequestState.Loading => const Center(
+          RequestState.loading => const Center(
             child: CircularProgressIndicator(),
           ),
-          RequestState.Loaded => SafeArea(child: _DetailContent(provider)),
+          RequestState.loaded => SafeArea(child: _DetailContent(provider)),
           _ => Center(
             key: const Key('error_message'),
             child: Text(provider.message),
@@ -63,7 +63,7 @@ class _DetailContent extends StatelessWidget {
     return Stack(
       children: [
         CachedNetworkImage(
-          imageUrl: '$BASE_IMAGE_URL${tv.posterPath}',
+          imageUrl: '$baseImageUrl${tv.posterPath}',
           width: MediaQuery.sizeOf(context).width,
           placeholder: (context, url) =>
               const Center(child: CircularProgressIndicator()),
@@ -151,14 +151,14 @@ class _DetailContent extends StatelessWidget {
 
   Widget _buildRecommendations() {
     return switch (provider.recommendationState) {
-      RequestState.Loading => const Center(child: CircularProgressIndicator()),
-      RequestState.Error => Text(provider.message),
-      RequestState.Loaded => TvPosterList(
+      RequestState.loading => const Center(child: CircularProgressIndicator()),
+      RequestState.error => Text(provider.message),
+      RequestState.loaded => TvPosterList(
         provider.recommendations,
         height: 150,
         replaceRoute: true,
       ),
-      RequestState.Empty => const SizedBox.shrink(),
+      RequestState.empty => const SizedBox.shrink(),
     };
   }
 }
@@ -242,7 +242,7 @@ class _SeasonList extends StatelessWidget {
                           Radius.circular(8),
                         ),
                         child: CachedNetworkImage(
-                          imageUrl: '$BASE_IMAGE_URL${season.posterPath}',
+                          imageUrl: '$baseImageUrl${season.posterPath}',
                           width: 100,
                           fit: BoxFit.cover,
                           placeholder: (context, url) =>

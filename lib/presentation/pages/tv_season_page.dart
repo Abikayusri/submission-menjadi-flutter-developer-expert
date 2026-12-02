@@ -4,7 +4,7 @@ import 'package:ditonton/common/state_enum.dart';
 import 'package:ditonton/domain/entities/episode.dart';
 import 'package:ditonton/domain/entities/season.dart';
 import 'package:ditonton/presentation/provider/tv_season_notifier.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 class TvSeasonPage extends StatefulWidget {
@@ -38,10 +38,10 @@ class _TvSeasonPageState extends State<TvSeasonPage> {
       appBar: AppBar(title: Text(widget.season.name)),
       body: Consumer<TvSeasonNotifier>(
         builder: (context, data, child) => switch (data.state) {
-          RequestState.Loading => const Center(
+          RequestState.loading => const Center(
             child: CircularProgressIndicator(),
           ),
-          RequestState.Loaded => ListView.builder(
+          RequestState.loaded => ListView.builder(
             padding: const EdgeInsets.all(8),
             itemCount: data.episodes.length,
             itemBuilder: (context, index) => _EpisodeTile(data.episodes[index]),
@@ -72,7 +72,7 @@ class _EpisodeTile extends StatelessWidget {
             ClipRRect(
               borderRadius: const BorderRadius.all(Radius.circular(8)),
               child: CachedNetworkImage(
-                imageUrl: '$BASE_IMAGE_URL${episode.stillPath}',
+                imageUrl: '$baseImageUrl${episode.stillPath}',
                 width: 120,
                 height: 68,
                 fit: BoxFit.cover,

@@ -12,7 +12,7 @@ class WatchlistTvNotifier extends ChangeNotifier {
 
   List<Tv> get watchlistTv => _watchlistTv;
 
-  RequestState _watchlistTvState = RequestState.Empty;
+  RequestState _watchlistTvState = RequestState.empty;
 
   RequestState get watchlistTvState => _watchlistTvState;
 
@@ -21,17 +21,17 @@ class WatchlistTvNotifier extends ChangeNotifier {
   String get message => _message;
 
   Future<void> fetchWatchlistTv() async {
-    _watchlistTvState = RequestState.Loading;
+    _watchlistTvState = RequestState.loading;
     notifyListeners();
 
     final result = await getWatchlistTv.execute();
     result.fold(
       (failure) {
-        _watchlistTvState = RequestState.Error;
+        _watchlistTvState = RequestState.error;
         _message = failure.message;
       },
       (tvList) {
-        _watchlistTvState = RequestState.Loaded;
+        _watchlistTvState = RequestState.loaded;
         _watchlistTv = tvList;
       },
     );

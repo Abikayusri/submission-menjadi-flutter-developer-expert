@@ -81,7 +81,7 @@ class MockTvListNotifier extends _i1.Mock implements _i5.TvListNotifier {
   @override
   _i7.RequestState get onTheAirState => (super.noSuchMethod(
     Invocation.getter(#onTheAirState),
-    returnValue: _i7.RequestState.Empty,
+    returnValue: _i7.RequestState.empty,
   ) as _i7.RequestState);
 
   @override
@@ -93,7 +93,7 @@ class MockTvListNotifier extends _i1.Mock implements _i5.TvListNotifier {
   @override
   _i7.RequestState get popularState => (super.noSuchMethod(
     Invocation.getter(#popularState),
-    returnValue: _i7.RequestState.Empty,
+    returnValue: _i7.RequestState.empty,
   ) as _i7.RequestState);
 
   @override
@@ -105,7 +105,7 @@ class MockTvListNotifier extends _i1.Mock implements _i5.TvListNotifier {
   @override
   _i7.RequestState get topRatedState => (super.noSuchMethod(
     Invocation.getter(#topRatedState),
-    returnValue: _i7.RequestState.Empty,
+    returnValue: _i7.RequestState.empty,
   ) as _i7.RequestState);
 
   @override

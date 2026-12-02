@@ -1,8 +1,10 @@
 import 'package:ditonton/common/constants.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class AboutPage extends StatelessWidget {
-  static const ROUTE_NAME = '/about';
+  static const routeName = '/about';
+
+  const AboutPage({super.key});
 
   @override
   Widget build(BuildContext context) {

@@ -3,7 +3,7 @@ import 'package:ditonton/domain/entities/tv.dart';
 import 'package:ditonton/presentation/pages/tv_detail_page.dart';
 import 'package:ditonton/presentation/pages/tv_season_page.dart';
 import 'package:ditonton/presentation/provider/tv_detail_notifier.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
@@ -24,9 +24,9 @@ void main() {
 
   void arrangeLoaded({
     bool isAdded = false,
-    RequestState recommendationState = RequestState.Loaded,
+    RequestState recommendationState = RequestState.loaded,
   }) {
-    when(mockNotifier.tvState).thenReturn(RequestState.Loaded);
+    when(mockNotifier.tvState).thenReturn(RequestState.loaded);
     when(mockNotifier.tv).thenReturn(testTvDetail);
     when(mockNotifier.recommendationState).thenReturn(recommendationState);
     when(mockNotifier.recommendations).thenReturn(<Tv>[]);
@@ -48,7 +48,7 @@ void main() {
   testWidgets('should fetch detail and watchlist status when page is opened', (
     tester,
   ) async {
-    when(mockNotifier.tvState).thenReturn(RequestState.Loading);
+    when(mockNotifier.tvState).thenReturn(RequestState.loading);
 
     await tester.pumpWidget(makeTestableWidget(page));
     await tester.pump();
@@ -59,7 +59,7 @@ void main() {
   });
 
   testWidgets('should display error message when error', (tester) async {
-    when(mockNotifier.tvState).thenReturn(RequestState.Error);
+    when(mockNotifier.tvState).thenReturn(RequestState.error);
     when(mockNotifier.message).thenReturn('Error message');
 
     await tester.pumpWidget(makeTestableWidget(page));
@@ -95,7 +95,7 @@ void main() {
   });
 
   testWidgets('should display recommendation error message', (tester) async {
-    arrangeLoaded(recommendationState: RequestState.Error);
+    arrangeLoaded(recommendationState: RequestState.error);
 
     await tester.pumpWidget(makeTestableWidget(page));
 

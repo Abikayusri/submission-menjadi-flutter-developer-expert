@@ -5,7 +5,7 @@ import 'package:ditonton/presentation/pages/search_tv_page.dart';
 import 'package:ditonton/presentation/pages/tv_list_page.dart';
 import 'package:ditonton/presentation/provider/tv_list_notifier.dart';
 import 'package:ditonton/presentation/widgets/tv_poster_list.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 class HomeTvPage extends StatefulWidget {
@@ -103,8 +103,8 @@ class _TvSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return switch (state) {
-      RequestState.Loading => const Center(child: CircularProgressIndicator()),
-      RequestState.Loaded => TvPosterList(tvList),
+      RequestState.loading => const Center(child: CircularProgressIndicator()),
+      RequestState.loaded => TvPosterList(tvList),
       _ => const Text('Failed'),
     };
   }

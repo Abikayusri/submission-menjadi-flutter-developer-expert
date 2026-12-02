@@ -20,7 +20,7 @@ class TvListNotifier extends ChangeNotifier {
 
   List<Tv> get onTheAirTv => _onTheAirTv;
 
-  RequestState _onTheAirState = RequestState.Empty;
+  RequestState _onTheAirState = RequestState.empty;
 
   RequestState get onTheAirState => _onTheAirState;
 
@@ -28,7 +28,7 @@ class TvListNotifier extends ChangeNotifier {
 
   List<Tv> get popularTv => _popularTv;
 
-  RequestState _popularState = RequestState.Empty;
+  RequestState _popularState = RequestState.empty;
 
   RequestState get popularState => _popularState;
 
@@ -36,7 +36,7 @@ class TvListNotifier extends ChangeNotifier {
 
   List<Tv> get topRatedTv => _topRatedTv;
 
-  RequestState _topRatedState = RequestState.Empty;
+  RequestState _topRatedState = RequestState.empty;
 
   RequestState get topRatedState => _topRatedState;
 
@@ -45,17 +45,17 @@ class TvListNotifier extends ChangeNotifier {
   String get message => _message;
 
   Future<void> fetchOnTheAirTv() async {
-    _onTheAirState = RequestState.Loading;
+    _onTheAirState = RequestState.loading;
     notifyListeners();
 
     final result = await getOnTheAirTv.execute();
     result.fold(
       (failure) {
-        _onTheAirState = RequestState.Error;
+        _onTheAirState = RequestState.error;
         _message = failure.message;
       },
       (tvList) {
-        _onTheAirState = RequestState.Loaded;
+        _onTheAirState = RequestState.loaded;
         _onTheAirTv = tvList;
       },
     );
@@ -63,17 +63,17 @@ class TvListNotifier extends ChangeNotifier {
   }
 
   Future<void> fetchPopularTv() async {
-    _popularState = RequestState.Loading;
+    _popularState = RequestState.loading;
     notifyListeners();
 
     final result = await getPopularTv.execute();
     result.fold(
       (failure) {
-        _popularState = RequestState.Error;
+        _popularState = RequestState.error;
         _message = failure.message;
       },
       (tvList) {
-        _popularState = RequestState.Loaded;
+        _popularState = RequestState.loaded;
         _popularTv = tvList;
       },
     );
@@ -81,17 +81,17 @@ class TvListNotifier extends ChangeNotifier {
   }
 
   Future<void> fetchTopRatedTv() async {
-    _topRatedState = RequestState.Loading;
+    _topRatedState = RequestState.loading;
     notifyListeners();
 
     final result = await getTopRatedTv.execute();
     result.fold(
       (failure) {
-        _topRatedState = RequestState.Error;
+        _topRatedState = RequestState.error;
         _message = failure.message;
       },
       (tvList) {
-        _topRatedState = RequestState.Loaded;
+        _topRatedState = RequestState.loaded;
         _topRatedTv = tvList;
       },
     );

@@ -43,14 +43,14 @@ class TvRepositoryImpl implements TvRepository {
 
   @override
   Future<Either<Failure, TvDetail>> getTvDetail(int id) => _fromRemote(
-        () async => (await remoteDataSource.getTvDetail(id)).toEntity(),
+    () async => (await remoteDataSource.getTvDetail(id)).toEntity(),
   );
 
   @override
   Future<Either<Failure, List<Episode>>> getTvSeasonEpisodes(
-      int id,
-      int seasonNumber,
-      ) => _fromRemote(() async {
+    int id,
+    int seasonNumber,
+  ) => _fromRemote(() async {
     final result = await remoteDataSource.getTvSeasonEpisodes(id, seasonNumber);
     return result.map((model) => model.toEntity()).toList();
   });
@@ -92,15 +92,15 @@ class TvRepositoryImpl implements TvRepository {
   }
 
   Future<Either<Failure, List<Tv>>> _getTvList(
-      Future<List<TvModel>> Function() request,
-      ) => _fromRemote(() async {
+    Future<List<TvModel>> Function() request,
+  ) => _fromRemote(() async {
     final result = await request();
     return result.map((model) => model.toEntity()).toList();
   });
 
   Future<Either<Failure, T>> _fromRemote<T>(
-      Future<T> Function() request,
-      ) async {
+    Future<T> Function() request,
+  ) async {
     try {
       return Right(await request());
     } on ServerException {

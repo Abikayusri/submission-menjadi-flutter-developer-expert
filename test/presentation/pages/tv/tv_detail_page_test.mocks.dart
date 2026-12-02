@@ -127,7 +127,7 @@ class MockTvDetailNotifier extends _i1.Mock implements _i8.TvDetailNotifier {
   @override
   _i9.RequestState get tvState => (super.noSuchMethod(
     Invocation.getter(#tvState),
-    returnValue: _i9.RequestState.Empty,
+    returnValue: _i9.RequestState.empty,
   ) as _i9.RequestState);
 
   @override
@@ -139,7 +139,7 @@ class MockTvDetailNotifier extends _i1.Mock implements _i8.TvDetailNotifier {
   @override
   _i9.RequestState get recommendationState => (super.noSuchMethod(
     Invocation.getter(#recommendationState),
-    returnValue: _i9.RequestState.Empty,
+    returnValue: _i9.RequestState.empty,
   ) as _i9.RequestState);
 
   @override

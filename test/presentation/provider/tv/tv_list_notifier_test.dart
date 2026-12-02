@@ -33,9 +33,9 @@ void main() {
   });
 
   test('should have empty state initially', () {
-    expect(provider.onTheAirState, RequestState.Empty);
-    expect(provider.popularState, RequestState.Empty);
-    expect(provider.topRatedState, RequestState.Empty);
+    expect(provider.onTheAirState, RequestState.empty);
+    expect(provider.popularState, RequestState.empty);
+    expect(provider.topRatedState, RequestState.empty);
   });
 
   group('on the air tv', () {
@@ -47,7 +47,7 @@ void main() {
       provider.fetchOnTheAirTv();
       // assert
       verify(mockGetOnTheAirTv.execute());
-      expect(provider.onTheAirState, RequestState.Loading);
+      expect(provider.onTheAirState, RequestState.loading);
     });
 
     test('should change tv data when data is gotten successfully', () async {
@@ -57,7 +57,7 @@ void main() {
       // act
       await provider.fetchOnTheAirTv();
       // assert
-      expect(provider.onTheAirState, RequestState.Loaded);
+      expect(provider.onTheAirState, RequestState.loaded);
       expect(provider.onTheAirTv, testTvList);
       expect(listenerCallCount, 2);
     });
@@ -69,7 +69,7 @@ void main() {
       // act
       await provider.fetchOnTheAirTv();
       // assert
-      expect(provider.onTheAirState, RequestState.Error);
+      expect(provider.onTheAirState, RequestState.error);
       expect(provider.message, 'Server Failure');
       expect(listenerCallCount, 2);
     });
@@ -83,7 +83,7 @@ void main() {
       // act
       provider.fetchPopularTv();
       // assert
-      expect(provider.popularState, RequestState.Loading);
+      expect(provider.popularState, RequestState.loading);
     });
 
     test('should change tv data when data is gotten successfully', () async {
@@ -93,7 +93,7 @@ void main() {
       // act
       await provider.fetchPopularTv();
       // assert
-      expect(provider.popularState, RequestState.Loaded);
+      expect(provider.popularState, RequestState.loaded);
       expect(provider.popularTv, testTvList);
       expect(listenerCallCount, 2);
     });
@@ -105,7 +105,7 @@ void main() {
       // act
       await provider.fetchPopularTv();
       // assert
-      expect(provider.popularState, RequestState.Error);
+      expect(provider.popularState, RequestState.error);
       expect(provider.message, 'Server Failure');
       expect(listenerCallCount, 2);
     });
@@ -119,7 +119,7 @@ void main() {
       // act
       provider.fetchTopRatedTv();
       // assert
-      expect(provider.topRatedState, RequestState.Loading);
+      expect(provider.topRatedState, RequestState.loading);
     });
 
     test('should change tv data when data is gotten successfully', () async {
@@ -129,7 +129,7 @@ void main() {
       // act
       await provider.fetchTopRatedTv();
       // assert
-      expect(provider.topRatedState, RequestState.Loaded);
+      expect(provider.topRatedState, RequestState.loaded);
       expect(provider.topRatedTv, testTvList);
       expect(listenerCallCount, 2);
     });
@@ -141,7 +141,7 @@ void main() {
       // act
       await provider.fetchTopRatedTv();
       // assert
-      expect(provider.topRatedState, RequestState.Error);
+      expect(provider.topRatedState, RequestState.error);
       expect(provider.message, 'Server Failure');
       expect(listenerCallCount, 2);
     });

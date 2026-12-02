@@ -30,7 +30,7 @@ void main() {
     // act
     await provider.fetchWatchlistTv();
     // assert
-    expect(provider.watchlistTvState, RequestState.Loaded);
+    expect(provider.watchlistTvState, RequestState.loaded);
     expect(provider.watchlistTv, [testWatchlistTv]);
     expect(listenerCallCount, 2);
   });
@@ -42,7 +42,7 @@ void main() {
     // act
     await provider.fetchWatchlistTv();
     // assert
-    expect(provider.watchlistTvState, RequestState.Error);
+    expect(provider.watchlistTvState, RequestState.error);
     expect(provider.message, "Can't get data");
     expect(listenerCallCount, 2);
   });

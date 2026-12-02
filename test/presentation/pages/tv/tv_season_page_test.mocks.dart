@@ -61,7 +61,7 @@ class MockTvSeasonNotifier extends _i1.Mock implements _i3.TvSeasonNotifier {
   @override
   _i5.RequestState get state => (super.noSuchMethod(
     Invocation.getter(#state),
-    returnValue: _i5.RequestState.Empty,
+    returnValue: _i5.RequestState.empty,
   ) as _i5.RequestState);
 
   @override

@@ -36,7 +36,7 @@ class DatabaseHelper {
     return db;
   }
 
-  void _onCreate(Database db, int version) async {
+  Future<void> _onCreate(Database db, int version) async {
     await db.execute('''
       CREATE TABLE  $_tblWatchlist (
         id INTEGER PRIMARY KEY,
@@ -49,7 +49,7 @@ class DatabaseHelper {
     await _createWatchlistTvTable(db);
   }
 
-  void _onUpgrade(Database db, int oldVersion, int newVersion) async {
+  Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
     if (oldVersion < 2) {
       await _createWatchlistTvTable(db);
     }

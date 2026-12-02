@@ -2,7 +2,7 @@ import 'package:ditonton/common/state_enum.dart';
 import 'package:ditonton/common/utils.dart';
 import 'package:ditonton/presentation/provider/watchlist_tv_notifier.dart';
 import 'package:ditonton/presentation/widgets/tv_card.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 class WatchlistTvPage extends StatefulWidget {
@@ -49,13 +49,13 @@ class _WatchlistTvPageState extends State<WatchlistTvPage> with RouteAware {
         padding: const EdgeInsets.all(8),
         child: Consumer<WatchlistTvNotifier>(
           builder: (context, data, child) => switch (data.watchlistTvState) {
-            RequestState.Loading => const Center(
+            RequestState.loading => const Center(
               child: CircularProgressIndicator(),
             ),
-            RequestState.Loaded when data.watchlistTv.isEmpty => const Center(
+            RequestState.loaded when data.watchlistTv.isEmpty => const Center(
               child: Text('No TV series in your watchlist yet'),
             ),
-            RequestState.Loaded => ListView.builder(
+            RequestState.loaded => ListView.builder(
               itemCount: data.watchlistTv.length,
               itemBuilder: (context, index) => TvCard(data.watchlistTv[index]),
             ),

@@ -53,9 +53,9 @@ class TvRemoteDataSourceImpl implements TvRemoteDataSource {
 
   @override
   Future<List<EpisodeModel>> getTvSeasonEpisodes(
-      int id,
-      int seasonNumber,
-      ) async {
+    int id,
+    int seasonNumber,
+  ) async {
     final body = await _get('/tv/$id/season/$seasonNumber');
     return SeasonDetailResponse.fromJson(json.decode(body)).episodes;
   }

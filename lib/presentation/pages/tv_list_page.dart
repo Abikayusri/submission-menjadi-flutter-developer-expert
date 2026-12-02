@@ -1,7 +1,7 @@
 import 'package:ditonton/common/state_enum.dart';
 import 'package:ditonton/presentation/provider/tv_list_notifier.dart';
 import 'package:ditonton/presentation/widgets/tv_card.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 enum TvCategory {
@@ -58,10 +58,10 @@ class _TvListPageState extends State<TvListPage> {
             };
 
             return switch (state) {
-              RequestState.Loading => const Center(
+              RequestState.loading => const Center(
                 child: CircularProgressIndicator(),
               ),
-              RequestState.Loaded => ListView.builder(
+              RequestState.loaded => ListView.builder(
                 itemCount: tvList.length,
                 itemBuilder: (context, index) => TvCard(tvList[index]),
               ),

@@ -2,7 +2,7 @@ import 'package:ditonton/common/constants.dart';
 import 'package:ditonton/common/state_enum.dart';
 import 'package:ditonton/presentation/provider/tv_search_notifier.dart';
 import 'package:ditonton/presentation/widgets/tv_card.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 class SearchTvPage extends StatelessWidget {
@@ -34,22 +34,22 @@ class SearchTvPage extends StatelessWidget {
             Expanded(
               child: Consumer<TvSearchNotifier>(
                 builder: (context, data, child) => switch (data.state) {
-                  RequestState.Loading => const Center(
+                  RequestState.loading => const Center(
                     child: CircularProgressIndicator(),
                   ),
-                  RequestState.Loaded when data.searchResult.isEmpty =>
+                  RequestState.loaded when data.searchResult.isEmpty =>
                     const Center(child: Text('No TV series found')),
-                  RequestState.Loaded => ListView.builder(
+                  RequestState.loaded => ListView.builder(
                     padding: const EdgeInsets.all(8),
                     itemCount: data.searchResult.length,
                     itemBuilder: (context, index) =>
                         TvCard(data.searchResult[index]),
                   ),
-                  RequestState.Error => Center(
+                  RequestState.error => Center(
                     key: const Key('error_message'),
                     child: Text(data.message),
                   ),
-                  RequestState.Empty => const SizedBox.shrink(),
+                  RequestState.empty => const SizedBox.shrink(),
                 },
               ),
             ),

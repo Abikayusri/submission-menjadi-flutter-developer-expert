@@ -11,24 +11,24 @@ class TvSeasonNotifier extends ChangeNotifier {
   List<Episode> _episodes = [];
   List<Episode> get episodes => _episodes;
 
-  RequestState _state = RequestState.Empty;
+  RequestState _state = RequestState.empty;
   RequestState get state => _state;
 
   String _message = '';
   String get message => _message;
 
   Future<void> fetchEpisodes(int tvId, int seasonNumber) async {
-    _state = RequestState.Loading;
+    _state = RequestState.loading;
     notifyListeners();
 
     final result = await getTvSeasonEpisodes.execute(tvId, seasonNumber);
     result.fold(
       (failure) {
-        _state = RequestState.Error;
+        _state = RequestState.error;
         _message = failure.message;
       },
       (episodes) {
-        _state = RequestState.Loaded;
+        _state = RequestState.loaded;
         _episodes = episodes;
       },
     );

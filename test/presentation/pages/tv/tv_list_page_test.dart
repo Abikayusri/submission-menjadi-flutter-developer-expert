@@ -2,7 +2,7 @@ import 'package:ditonton/common/state_enum.dart';
 import 'package:ditonton/presentation/pages/tv_list_page.dart';
 import 'package:ditonton/presentation/provider/tv_list_notifier.dart';
 import 'package:ditonton/presentation/widgets/tv_card.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
@@ -34,7 +34,7 @@ void main() {
     const page = TvListPage(category: TvCategory.onTheAir);
 
     testWidgets('should fetch data and show title', (tester) async {
-      when(mockNotifier.onTheAirState).thenReturn(RequestState.Loading);
+      when(mockNotifier.onTheAirState).thenReturn(RequestState.loading);
 
       await tester.pumpWidget(makeTestableWidget(page));
       await tester.pump();
@@ -45,7 +45,7 @@ void main() {
     });
 
     testWidgets('should display list when data is loaded', (tester) async {
-      when(mockNotifier.onTheAirState).thenReturn(RequestState.Loaded);
+      when(mockNotifier.onTheAirState).thenReturn(RequestState.loaded);
 
       await tester.pumpWidget(makeTestableWidget(page));
 
@@ -57,7 +57,7 @@ void main() {
     const page = TvListPage(category: TvCategory.popular);
 
     testWidgets('should fetch data when page is opened', (tester) async {
-      when(mockNotifier.popularState).thenReturn(RequestState.Loading);
+      when(mockNotifier.popularState).thenReturn(RequestState.loading);
 
       await tester.pumpWidget(makeTestableWidget(page));
       await tester.pump();
@@ -66,7 +66,7 @@ void main() {
     });
 
     testWidgets('should display list when data is loaded', (tester) async {
-      when(mockNotifier.popularState).thenReturn(RequestState.Loaded);
+      when(mockNotifier.popularState).thenReturn(RequestState.loaded);
 
       await tester.pumpWidget(makeTestableWidget(page));
 
@@ -75,7 +75,7 @@ void main() {
     });
 
     testWidgets('should display error message when error', (tester) async {
-      when(mockNotifier.popularState).thenReturn(RequestState.Error);
+      when(mockNotifier.popularState).thenReturn(RequestState.error);
 
       await tester.pumpWidget(makeTestableWidget(page));
 
@@ -88,7 +88,7 @@ void main() {
     const page = TvListPage(category: TvCategory.topRated);
 
     testWidgets('should fetch data when page is opened', (tester) async {
-      when(mockNotifier.topRatedState).thenReturn(RequestState.Loading);
+      when(mockNotifier.topRatedState).thenReturn(RequestState.loading);
 
       await tester.pumpWidget(makeTestableWidget(page));
       await tester.pump();
@@ -97,7 +97,7 @@ void main() {
     });
 
     testWidgets('should display list when data is loaded', (tester) async {
-      when(mockNotifier.topRatedState).thenReturn(RequestState.Loaded);
+      when(mockNotifier.topRatedState).thenReturn(RequestState.loaded);
 
       await tester.pumpWidget(makeTestableWidget(page));
 

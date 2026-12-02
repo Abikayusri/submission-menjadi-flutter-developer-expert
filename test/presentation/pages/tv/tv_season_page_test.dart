@@ -1,7 +1,7 @@
 import 'package:ditonton/common/state_enum.dart';
 import 'package:ditonton/presentation/pages/tv_season_page.dart';
 import 'package:ditonton/presentation/provider/tv_season_notifier.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
@@ -30,7 +30,7 @@ void main() {
   testWidgets('should fetch episodes of the season when page is opened', (
     tester,
   ) async {
-    when(mockNotifier.state).thenReturn(RequestState.Loading);
+    when(mockNotifier.state).thenReturn(RequestState.loading);
 
     await tester.pumpWidget(makeTestableWidget(page));
     await tester.pump();
@@ -41,7 +41,7 @@ void main() {
   });
 
   testWidgets('should display episodes when data is loaded', (tester) async {
-    when(mockNotifier.state).thenReturn(RequestState.Loaded);
+    when(mockNotifier.state).thenReturn(RequestState.loaded);
     when(mockNotifier.episodes).thenReturn(testEpisodeList);
 
     await tester.pumpWidget(makeTestableWidget(page));
@@ -51,7 +51,7 @@ void main() {
   });
 
   testWidgets('should display error message when error', (tester) async {
-    when(mockNotifier.state).thenReturn(RequestState.Error);
+    when(mockNotifier.state).thenReturn(RequestState.error);
     when(mockNotifier.message).thenReturn('Error message');
 
     await tester.pumpWidget(makeTestableWidget(page));

@@ -4,7 +4,7 @@ import 'package:ditonton/domain/entities/tv.dart';
 import 'package:ditonton/presentation/pages/watchlist_tv_page.dart';
 import 'package:ditonton/presentation/provider/watchlist_tv_notifier.dart';
 import 'package:ditonton/presentation/widgets/tv_card.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
@@ -29,7 +29,7 @@ void main() {
   }
 
   testWidgets('should fetch watchlist when page is opened', (tester) async {
-    when(mockNotifier.watchlistTvState).thenReturn(RequestState.Loading);
+    when(mockNotifier.watchlistTvState).thenReturn(RequestState.loading);
 
     await tester.pumpWidget(makeTestableWidget(const WatchlistTvPage()));
     await tester.pump();
@@ -41,7 +41,7 @@ void main() {
   testWidgets('should refetch watchlist when coming back to page', (
     tester,
   ) async {
-    when(mockNotifier.watchlistTvState).thenReturn(RequestState.Loaded);
+    when(mockNotifier.watchlistTvState).thenReturn(RequestState.loaded);
     when(mockNotifier.watchlistTv).thenReturn(<Tv>[]);
 
     await tester.pumpWidget(makeTestableWidget(const WatchlistTvPage()));
@@ -56,7 +56,7 @@ void main() {
   });
 
   testWidgets('should display list when data is loaded', (tester) async {
-    when(mockNotifier.watchlistTvState).thenReturn(RequestState.Loaded);
+    when(mockNotifier.watchlistTvState).thenReturn(RequestState.loaded);
     when(mockNotifier.watchlistTv).thenReturn([testWatchlistTv]);
 
     await tester.pumpWidget(makeTestableWidget(const WatchlistTvPage()));
@@ -67,7 +67,7 @@ void main() {
   testWidgets('should display empty text when watchlist is empty', (
     tester,
   ) async {
-    when(mockNotifier.watchlistTvState).thenReturn(RequestState.Loaded);
+    when(mockNotifier.watchlistTvState).thenReturn(RequestState.loaded);
     when(mockNotifier.watchlistTv).thenReturn(<Tv>[]);
 
     await tester.pumpWidget(makeTestableWidget(const WatchlistTvPage()));
@@ -76,7 +76,7 @@ void main() {
   });
 
   testWidgets('should display error message when error', (tester) async {
-    when(mockNotifier.watchlistTvState).thenReturn(RequestState.Error);
+    when(mockNotifier.watchlistTvState).thenReturn(RequestState.error);
     when(mockNotifier.message).thenReturn('Error message');
 
     await tester.pumpWidget(makeTestableWidget(const WatchlistTvPage()));

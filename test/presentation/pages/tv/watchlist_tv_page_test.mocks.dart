@@ -63,7 +63,7 @@ class MockWatchlistTvNotifier extends _i1.Mock
   @override
   _i5.RequestState get watchlistTvState => (super.noSuchMethod(
     Invocation.getter(#watchlistTvState),
-    returnValue: _i5.RequestState.Empty,
+    returnValue: _i5.RequestState.empty,
   ) as _i5.RequestState);
 
   @override
