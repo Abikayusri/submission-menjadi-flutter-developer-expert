@@ -139,6 +139,18 @@ void main() {
     expect(find.text('Recommendations'), findsOneWidget);
   });
 
+  testWidgets('should disable watchlist button until status is loaded', (
+    tester,
+  ) async {
+    arrangeLoaded();
+    when(() => watchlistBloc.state).thenReturn(const WatchlistStatusState());
+
+    await tester.pumpWidget(makeTestableWidget(page));
+
+    final button = tester.widget<FilledButton>(find.byType(FilledButton));
+    expect(button.onPressed, isNull);
+  });
+
   testWidgets('should display add icon when tv not added to watchlist', (
     tester,
   ) async {

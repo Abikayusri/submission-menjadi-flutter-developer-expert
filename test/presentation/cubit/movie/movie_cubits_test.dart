@@ -158,7 +158,10 @@ void main() {
         return buildCubit();
       },
       act: (cubit) => cubit.load(tId),
-      expect: () => [const WatchlistStatusState(isAdded: true)],
+      expect: () => [
+        const WatchlistStatusState(),
+        const WatchlistStatusState(isAdded: true),
+      ],
     );
 
     blocTest<MovieWatchlistStatusCubit, WatchlistStatusState>(
@@ -193,7 +196,11 @@ void main() {
       act: (cubit) => cubit.add(testMovieDetail),
       expect: () => [
         const WatchlistStatusState(),
-        const WatchlistStatusState(message: 'Failed', isFailure: true),
+        const WatchlistStatusState(
+          isAdded: false,
+          message: 'Failed',
+          isFailure: true,
+        ),
       ],
     );
 
@@ -213,7 +220,10 @@ void main() {
       act: (cubit) => cubit.remove(testMovieDetail),
       expect: () => [
         const WatchlistStatusState(isAdded: true),
-        const WatchlistStatusState(message: 'Removed from Watchlist'),
+        const WatchlistStatusState(
+          isAdded: false,
+          message: 'Removed from Watchlist',
+        ),
       ],
       verify: (_) => verify(removeWatchlist.execute(testMovieDetail)),
     );

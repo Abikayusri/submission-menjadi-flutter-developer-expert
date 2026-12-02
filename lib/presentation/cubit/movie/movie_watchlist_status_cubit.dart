@@ -19,6 +19,7 @@ class MovieWatchlistStatusCubit extends Cubit<WatchlistStatusState> {
   final RemoveWatchlist removeWatchlist;
 
   Future<void> load(int id) async {
+    emit(const WatchlistStatusState());
     final isAdded = await getWatchListStatus.execute(id);
     emit(WatchlistStatusState(isAdded: isAdded));
   }

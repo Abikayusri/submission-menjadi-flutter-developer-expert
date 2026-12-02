@@ -50,7 +50,10 @@ void main() {
   }
 
   Future<void> tapWatchlistButton(WidgetTester tester, String message) async {
-    final button = find.byType(FilledButton);
+    // The button stays disabled until the watchlist status has loaded.
+    final button = find.byWidgetPredicate(
+      (widget) => widget is FilledButton && widget.onPressed != null,
+    );
     await pumpUntilFound(tester, button);
     await tester.tap(button);
     await pumpUntilFound(tester, find.text(message));

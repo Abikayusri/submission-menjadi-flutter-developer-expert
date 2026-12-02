@@ -19,6 +19,7 @@ class TvWatchlistStatusCubit extends Cubit<WatchlistStatusState> {
   final RemoveWatchlistTv removeWatchlistTv;
 
   Future<void> load(int id) async {
+    emit(const WatchlistStatusState());
     final isAdded = await getWatchlistStatusTv.execute(id);
     emit(WatchlistStatusState(isAdded: isAdded));
   }

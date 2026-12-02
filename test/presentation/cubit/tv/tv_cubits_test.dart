@@ -190,7 +190,10 @@ void main() {
         return buildCubit();
       },
       act: (cubit) => cubit.load(tId),
-      expect: () => [const WatchlistStatusState(isAdded: true)],
+      expect: () => [
+        const WatchlistStatusState(),
+        const WatchlistStatusState(isAdded: true),
+      ],
     );
 
     blocTest<TvWatchlistStatusCubit, WatchlistStatusState>(
@@ -222,7 +225,11 @@ void main() {
       act: (cubit) => cubit.add(testTvDetail),
       expect: () => [
         const WatchlistStatusState(),
-        const WatchlistStatusState(message: 'Failed', isFailure: true),
+        const WatchlistStatusState(
+          isAdded: false,
+          message: 'Failed',
+          isFailure: true,
+        ),
       ],
     );
 
@@ -241,7 +248,10 @@ void main() {
       act: (cubit) => cubit.remove(testTvDetail),
       expect: () => [
         const WatchlistStatusState(isAdded: true),
-        const WatchlistStatusState(message: 'Removed from Watchlist'),
+        const WatchlistStatusState(
+          isAdded: false,
+          message: 'Removed from Watchlist',
+        ),
       ],
     );
   });
